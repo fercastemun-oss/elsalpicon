@@ -43,21 +43,14 @@ const MODES=[
  {k:'lava',n:'Lava',d:'#5a0a00',m:'#ff5a0a',l:'#ffe05a',g:0.9,b:0.05,sp:0.7,glow:1,cool:1},
 ];
 const G=C.gore={view:'side',floor:null,cam:{x:0,y:0},drops:[],mist:[],gibs:[],pools:[],lens:[],on:true,MODES};
-let mi=0;try{mi=Math.max(0,MODES.findIndex(m=>m.k===localStorage.getItem('goreMode')));}catch(e){}
+let mi=0;
 G.mode=()=>MODES[mi];
 const base=document.getElementById('cv')||document.querySelector('canvas');
 const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none';
 if(base&&base.parentNode)base.parentNode.insertBefore(cv,base.nextSibling);else document.body.appendChild(cv);
 const x=cv.getContext('2d');let W=0,H=0,DPR=1;
 function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}addEventListener('resize',rs);rs();
-// botón de tipo de sangre
-const bt=document.createElement('button');bt.title='Tipo de sangre';
-bt.style.cssText='position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.5);font-size:18px;cursor:pointer;opacity:.8;padding:0;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.4)';
-function paintBt(){const m=G.mode();bt.style.background=m.m;bt.textContent='🩸';bt.setAttribute('aria-label','Tipo de sangre: '+m.n);}paintBt();
 let tipT=0,tip='';
-bt.onclick=e=>{e.stopPropagation();mi=(mi+1)%MODES.length;try{localStorage.setItem('goreMode',MODES[mi].k);}catch(_){}paintBt();tip=MODES[mi].n;tipT=1.4;G.burst(W-60,H/2,0.6,{gibs:0});};
-['pointerdown','mousedown','touchstart'].forEach(ev=>bt.addEventListener(ev,e=>e.stopPropagation()));
-document.body.appendChild(bt);
 const R=C.rand;
 function fy(wx){return G.floor?G.floor(wx):H-G.cam.y;}
 G.burst=(wx,wy,p=1,o={})=>{if(!G.on)return;const m=G.mode(),n=Math.round(30*p),sp=520*Math.sqrt(p)*m.sp,vx0=o.vx||0,vy0=o.vy||0;

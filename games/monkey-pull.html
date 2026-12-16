@@ -58,6 +58,7 @@ canvas.drag{cursor:grabbing}
   <button class="btn" id="resetBtn">Reiniciar</button>
   <button class="btn" id="slowBtn">Cámara lenta</button>
   <button class="btn" id="muteBtn">Sonido: sí</button>
+  <button class="btn" id="lensBtn">Sangre en pantalla: poca</button>
   <button class="btn" id="rushBtn" style="background:#ff3040;color:#fff" title="Red Rush"><span class="lbl">🩸 Red Rush</span><span class="sl">RUSH</span></button>
   <button class="btn" id="shopBtn" style="background:#ffe27a" title="Tienda">🛒<span class="lbl"> Tienda</span></button>
   <div id="coins">🪙 0</div>
@@ -655,8 +656,9 @@ function knockTooth(m,x,y){const s=m.s;m.teeth=(m.teeth||0)+1;if(m.teeth>6)retur
 function wallSpatter(x,y,s,n){const c=dcx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='rgba(120,6,16,.72)';
   for(let i=0;i<n;i++){const a=rand(0,6.283),d=rand(18,130)*s,r=rand(1.2,4.6)*s*(1-d/(160*s)),px=x+Math.cos(a)*d,py=Math.min(y+Math.sin(a)*d,floorY-2);c.beginPath();c.ellipse(px,py,r*rand(1.2,2.8),r,a,0,7);c.fill();
     if(Math.random()<0.25){const L=rand(6,26)*s;c.fillRect(px-r*0.25,py,r*0.5,Math.min(L,floorY-py));}}}
-function lensSplat(n,x,y){for(let i=0;i<n;i++){const px=clamp((x??rand(0,W))+rand(-170,170)*U,12,W-12),py=clamp((y??rand(0,H))+rand(-130,130)*U,12,H-12);SPL.push({x:px,y:py,r:rand(10,26)*U,t:0,life:rand(4,7),j:jit(10),dr:rand(30,80)*U});}if(SPL.length>14)SPL.splice(0,SPL.length-14);}
-function drawSplats(dt){if(!SPL.length)return;for(const q of SPL){q.t+=dt;const a=q.t<0.08?q.t/0.08:Math.min(1,(q.life-q.t)/1.5);if(a<=0)continue;ctx.globalAlpha=a*0.85;ctx.fillStyle='#8a0712';
+let LENS=0;try{LENS=+localStorage.getItem('monkeyPullLens')||0;}catch(e){}
+function lensSplat(n,x,y){if(LENS)return;n=Math.min(n,2);for(let i=0;i<n;i++){const px=clamp((x??rand(0,W))+rand(-170,170)*U,12,W-12),py=clamp((y??rand(0,H))+rand(-130,130)*U,12,H-12);const ex=px<W/2?rand(14,W*0.18):W-rand(14,W*0.18);SPL.push({x:ex,y:py,r:rand(6,13)*U,t:0,life:rand(1.6,2.6),j:jit(10),dr:rand(20,50)*U});}if(SPL.length>5)SPL.splice(0,SPL.length-5);}
+function drawSplats(dt){if(!SPL.length)return;for(const q of SPL){q.t+=dt;const a=q.t<0.08?q.t/0.08:Math.min(1,(q.life-q.t)/1.2);if(a<=0)continue;ctx.globalAlpha=a*0.5;ctx.fillStyle='#8a0712';
   ctx.beginPath();for(let i=0;i<10;i++){const an=i/10*6.283,rr=q.r*(0.7+0.5*q.j[i]);ctx.lineTo(q.x+Math.cos(an)*rr,q.y+Math.sin(an)*rr);}ctx.closePath();ctx.fill();
   for(let i=0;i<5;i++){const an=q.j[i]*6.283,d=q.r*(1.4+q.j[i+5]);ctx.beginPath();ctx.arc(q.x+Math.cos(an)*d,q.y+Math.sin(an)*d,q.r*0.16*(0.5+q.j[i+5]),0,7);ctx.fill();}
   const dl=Math.min(q.dr,q.t*q.dr*0.35);ctx.fillRect(q.x-q.r*0.12,q.y,q.r*0.24,dl+q.r*0.5);ctx.beginPath();ctx.arc(q.x,q.y+dl+q.r*0.5,q.r*0.2,0,7);ctx.fill();
@@ -2100,7 +2102,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shopEl.classList.remove('open
 const slowBtn=document.getElementById('slowBtn');
 (()=>{const ui=document.getElementById('ui'),opts=document.createElement('div');opts.id='opts';opts.setAttribute('role','menu');
   const g=(t,ids)=>{const h=document.createElement('h4');h.textContent=t;opts.appendChild(h);for(const id of ids){const b=document.getElementById(id);if(b)opts.appendChild(b);}};
-  g('Partida',['resetBtn','slowBtn','muteBtn','hookBtn']);g('Estilo',['modeBtn','skinBtn','sceneBtn','gravBtn']);document.body.appendChild(opts);
+  g('Partida',['resetBtn','slowBtn','muteBtn','lensBtn','hookBtn']);g('Estilo',['modeBtn','skinBtn','sceneBtn','gravBtn']);document.body.appendChild(opts);
   const ob=document.createElement('button');ob.className='btn';ob.id='optBtn';ob.title='Opciones';ob.innerHTML='⚙<span class="lbl"> Opciones</span>';ui.appendChild(ob);
   const close=()=>{opts.classList.remove('open');ob.classList.remove('on');};
   ob.onclick=e=>{e.stopPropagation();const o=!opts.classList.contains('open');opts.classList.toggle('open',o);ob.classList.toggle('on',o);};
@@ -2109,6 +2111,7 @@ const slowBtn=document.getElementById('slowBtn');
 slowBtn.onclick=()=>{timeScale=timeScale===1?0.3:1;slowBtn.classList.toggle('on',timeScale!==1);};
 const muteBtn=document.getElementById('muteBtn');
 const rushBtn=document.getElementById('rushBtn');rushBtn.onclick=startRush;
+{const lb=document.getElementById('lensBtn'),L=['poca','no'];const show=()=>lb.textContent='Sangre en pantalla: '+L[LENS];show();lb.onclick=()=>{LENS=(LENS+1)%2;try{localStorage.setItem('monkeyPullLens',LENS);}catch(e){}if(LENS)SPL=[];show();};}
 muteBtn.onclick=()=>{muted=!muted;muteBtn.textContent='Sonido: '+(muted?'no':'sí');if(!muted)ensureAudio();};
 addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')spawn();if(e.key==='k'||e.key==='K')setTool(nextTool());if(e.key==='s'||e.key==='S')sceneBtn.click();if(e.key==='g'||e.key==='G')gravBtn.click();if(e.key==='r'||e.key==='R')startRush();});
 

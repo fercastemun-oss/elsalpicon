@@ -58,7 +58,7 @@ canvas.drag{cursor:grabbing}
   <div id="score">Arrancadas: 0</div>
 </div>
 <div id="tools"></div>
-<div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Gana monedas arrancando partes (🪙2 cada una), haciendo carne molida y completando retos (🪙25).</div></div></div>
+<div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Las monedas se ganan completando los <b>retos</b> (abajo a la izquierda, de 🪙40 a 🪙70). Si un reto no te gusta, tócalo para cambiarlo.</div></div></div>
 <button id="chal" class="btn" aria-live="polite"></button>
 <div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta hacerla carne molida • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • Vórtice: mantén pulsado • G: gravedad</div>
 <script>
@@ -162,7 +162,7 @@ function world(x,y){return cam.z>1.001?[cam.x+(x-cam.x)/cam.z,cam.y+(y-cam.y)/ca
 function updCam(dt){if(cam.t>=cam.T){cam.z=1;return;}cam.t+=dt;const p=cam.t/cam.T,k=p<0.18?p/0.18:p>0.6?Math.max(0,(1-p)/0.4):1,e=k*k*(3-2*k);cam.z=1+(cam.Z-1)*e;}
 let slowT=0,timeScale=1,ripped=0,hover=null,shake=0,best=0,recT=0;
 try{best=+localStorage.getItem('monkeyPullBest')||0;}catch(e){}
-function setScore(hit){if(ripped>ECO.r)addCoins((ripped-ECO.r)*2);ECO.r=ripped;if(hit&&ripped>best){if(best>0&&!recT){chime();}best=ripped;recT=1;try{localStorage.setItem('monkeyPullBest',best);}catch(e){}scoreEl.classList.add('rec');clearTimeout(setScore.t);setScore.t=setTimeout(()=>scoreEl.classList.remove('rec'),1200);}
+function setScore(hit){if(hit&&ripped>best){if(best>0&&!recT){chime();}best=ripped;recT=1;try{localStorage.setItem('monkeyPullBest',best);}catch(e){}scoreEl.classList.add('rec');clearTimeout(setScore.t);setScore.t=setTimeout(()=>scoreEl.classList.remove('rec'),1200);}
   if(!hit)recT=0;scoreEl.textContent='Arrancadas: '+ripped+(best?' · Récord: '+best:'');}
 setScore();
 
@@ -1289,13 +1289,14 @@ const CHALS=[
   ['Lobotomiza a un mono (3 golpes de picahielo)',()=>M.some(m=>m.lobo>=3)],
   ['Atrapa un mono entero en una burbuja',()=>BUB.some(b=>b.full&&!b.gone)]];
 const CHREQ={4:['fire'],5:['nail'],8:['bomb'],9:['water','fire'],11:['pick'],12:['bubble']};const chalOK=i=>(CHREQ[i]||[]).every(t=>owns('t:'+t));
+const CHPAY=[40,50,60,60,50,50,40,40,70,50,60,70,60];const chalPay=i=>CHPAY[i]||50;
 const chalEl=document.getElementById('chal');
 const chal={i:-1,done:0,flag:{},t:0,doneT:0};
 try{chal.done=+localStorage.getItem('monkeyPullChal')||0;}catch(e){}
 function nextChal(){chal.flag={};let k=0;do{chal.i=(chal.i+1+Math.floor(Math.random()*(CHALS.length-1)))%CHALS.length;k++;}while((CHALS[chal.i][1]()||!chalOK(chal.i))&&k<40);showChal();}
-function showChal(){chalEl.innerHTML=`Reto: <b>${CHALS[chal.i][0]}</b> · ${chal.done} hechos`;chalEl.classList.remove('done');}
+function showChal(){chalEl.innerHTML=`Reto: <b>${CHALS[chal.i][0]}</b> · 🪙${chalPay(chal.i)}`;chalEl.title='Toca para cambiar de reto';chalEl.classList.remove('done');}
 function updChal(dt){if(chal.doneT>0){chal.doneT-=dt;if(chal.doneT<=0)nextChal();return;}chal.t-=dt;if(chal.t>0)return;chal.t=0.25;
-  if(CHALS[chal.i][1]()){chal.done++;addCoins(25);try{localStorage.setItem('monkeyPullChal',chal.done);}catch(e){}chalEl.innerHTML=`¡Hecho! <b>${CHALS[chal.i][0]}</b> · ${chal.done} hechos`;chalEl.classList.add('done');chime();chal.doneT=2.2;}}
+  if(CHALS[chal.i][1]()){chal.done++;addCoins(chalPay(chal.i));try{localStorage.setItem('monkeyPullChal',chal.done);}catch(e){}chalEl.innerHTML=`¡Hecho! <b>${CHALS[chal.i][0]}</b> · +${chalPay(chal.i)} 🪙`;chalEl.classList.add('done');chime();chal.doneT=2.2;}}
 chalEl.onclick=()=>{ensureAudio();nextChal();snapS();};
 const wave={t:99,T:3.2,next:6,dir:1};
 function surf(){if(!ok())return;const t=AC.currentTime,f=chain(noise(t,2.6),'lowpass',500,0.6,t,0.16,0.9,1.6);f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(1300,t+1);f.frequency.linearRampToValueAtTime(400,t+2.5);}

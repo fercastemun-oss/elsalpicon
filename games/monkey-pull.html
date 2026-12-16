@@ -58,7 +58,7 @@ canvas.drag{cursor:grabbing}
   <div id="score">Arrancadas: 0</div>
 </div>
 <div id="tools"></div>
-<div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Las monedas se ganan completando los <b>retos</b> (abajo a la izquierda, de 🪙40 a 🪙70). Si un reto no te gusta, tócalo para cambiarlo.</div></div></div>
+<div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Las monedas se ganan completando los <b>retos</b> (abajo a la izquierda, de 🪙30 a 🪙100). Si un reto no te gusta, tócalo para cambiarlo.</div></div></div>
 <button id="chal" class="btn" aria-live="polite"></button>
 <div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta hacerla carne molida • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • Vórtice: mantén pulsado • G: gravedad</div>
 <script>
@@ -1287,9 +1287,25 @@ const CHALS=[
   ['Apaga un fuego con la manguera',()=>chal.flag.doused],
   ['Arranca 8 partes desde el último reinicio',()=>ripped>=8],
   ['Lobotomiza a un mono (3 golpes de picahielo)',()=>M.some(m=>m.lobo>=3)],
-  ['Atrapa un mono entero en una burbuja',()=>BUB.some(b=>b.full&&!b.gone)]];
-const CHREQ={4:['fire'],5:['nail'],8:['bomb'],9:['water','fire'],11:['pick'],12:['bubble']};const chalOK=i=>(CHREQ[i]||[]).every(t=>owns('t:'+t));
-const CHPAY=[40,50,60,60,50,50,40,40,70,50,60,70,60];const chalPay=i=>CHPAY[i]||50;
+  ['Atrapa un mono entero en una burbuja',()=>BUB.some(b=>b.full&&!b.gone)],
+  ['Tumba 4 dientes a puñetazos',()=>M.some(m=>(m.teeth||0)>=4)],
+  ['Haz un combo de 6 puñetazos',()=>combo.n>=6&&performance.now()-combo.t<800],
+  ['Arranca una cabeza',()=>M.some(m=>m.headless)],
+  ['Ten 3 monos a la vez',()=>M.length>=3],
+  ['Abre el cráneo de un mono',()=>M.some(m=>m.capJ&&m.capJ.state===2)],
+  ['Deja 5 charcos grandes de sangre',()=>PO.filter(q=>q.r>22*U).length>=5],
+  ['Arranca 20 partes desde el último reinicio',()=>ripped>=20],
+  ['Haz carne molida una cabeza',()=>M.some(m=>m.H&&m.H.crushed)],
+  ['Quema 5 partes de un mono',()=>M.some(m=>m.parts.filter(pt=>pt.burnt||pt.fire>0).length>=5)],
+  ['Congela a un mono',()=>M.some(m=>m.frozen)],
+  ['Dale un plátano a un mono',()=>M.some(m=>m.happy>0)],
+  ['Electrocuta a un mono 3 veces',()=>M.some(m=>(m.zaps||0)>=3)],
+  ['Lanza 3 cacas a un mono',()=>M.some(m=>m.poos&&m.poos.length>=3)],
+  ['Ata 3 globos a un mono',()=>M.some(m=>BL.filter(b=>b.p&&b.p.m===m).length>=3)],
+  ['Mata 3 monos en un Red Rush',()=>RUSH.t>0&&RUSH.kills>=3],
+  ['Lanza la bomba nuclear',()=>chal.flag.nuke]];
+const CHREQ={4:['fire'],5:['nail'],8:['bomb'],9:['water','fire'],11:['pick'],12:['bubble'],20:['crush'],21:['fire'],22:['freeze'],23:['banana'],24:['zap'],25:['poo'],26:['balloon'],27:['crush'],28:['nuke']};const chalOK=i=>(CHREQ[i]||[]).every(t=>owns('t:'+t));
+const CHPAY=[40,50,60,60,50,50,40,40,70,50,60,70,60, 40,50,40,30,50,30,80,60,60,50,40,50,40,50,90,100];const chalPay=i=>CHPAY[i]||50;
 const chalEl=document.getElementById('chal');
 const chal={i:-1,done:0,flag:{},t:0,doneT:0};
 try{chal.done=+localStorage.getItem('monkeyPullChal')||0;}catch(e){}
@@ -1297,7 +1313,7 @@ function nextChal(){chal.flag={};let k=0;do{chal.i=(chal.i+1+Math.floor(Math.ran
 function showChal(){chalEl.innerHTML=`Reto: <b>${CHALS[chal.i][0]}</b> · 🪙${chalPay(chal.i)}`;chalEl.title='Toca para cambiar de reto';chalEl.classList.remove('done');}
 function updChal(dt){if(chal.doneT>0){chal.doneT-=dt;if(chal.doneT<=0)nextChal();return;}chal.t-=dt;if(chal.t>0)return;chal.t=0.25;
   if(CHALS[chal.i][1]()){chal.done++;addCoins(chalPay(chal.i));try{localStorage.setItem('monkeyPullChal',chal.done);}catch(e){}chalEl.innerHTML=`¡Hecho! <b>${CHALS[chal.i][0]}</b> · +${chalPay(chal.i)} 🪙`;chalEl.classList.add('done');chime();chal.doneT=2.2;}}
-chalEl.onclick=()=>{ensureAudio();nextChal();snapS();};
+chalEl.onclick=()=>{ensureAudio();chal.doneT=0;nextChal();snapS();};
 const wave={t:99,T:3.2,next:6,dir:1};
 function surf(){if(!ok())return;const t=AC.currentTime,f=chain(noise(t,2.6),'lowpass',500,0.6,t,0.16,0.9,1.6);f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(1300,t+1);f.frequency.linearRampToValueAtTime(400,t+2.5);}
 function updWave(dt){if(SCENES[sceneI].k!=='beach'){wave.t=99;return;}
@@ -1409,7 +1425,7 @@ function drawZaps(){for(const z of ZP){z.t-=FDT;const k=Math.max(0,z.t/0.35),fl=
 function rumble(){if(!ok())return;const t=AC.currentTime;chain(noise(t,4.5),'lowpass',110,0.8,t,1.2,0.02,4.2);chain(noise(t,2.5),'lowpass',600,0.6,t,0.7,0.005,2.2);chain(noise(t,0.6),'highpass',1200,0.5,t,0.4,0.002,0.5);
   const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(22,t+3.5);env(g,t,0.9,0.01,3.6);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+3.8);}
 function dropNuke(x){if(NK.length||(NUKE&&NUKE.t<2.5))return;NK.push({x,y:-60*U,vy:0,a:rand(-0.15,0.15)});swish();}
-function nukeBoom(x){const y=floorY;NUKE={x,y,t:0};flashT=0;shake=Math.max(shake,40*U);rumble();boom();crack(1);punch(x,y-80*U,1.25,1.6);if(timeScale===1)slowT=1.2;
+function nukeBoom(x){chal.flag.nuke=1;const y=floorY;NUKE={x,y,t:0};flashT=0;shake=Math.max(shake,40*U);rumble();boom();crack(1);punch(x,y-80*U,1.25,1.6);if(timeScale===1)slowT=1.2;
   for(const b of BL)popBalloon(b);for(const b of BUB)popBubble(b);for(const r of RK)r.dead=1;for(const b of BM)b.t=Math.min(b.t,rand(0.1,0.6));
   for(const p of P){if(p.part.crushed)continue;if(p.pin){if(!p.nailed){p.pin=null;p.hooked=false;}else continue;}const dx=p.x-x,dy=p.y-y,d=hyp(dx,dy)||1,k=Math.max(0.35,1-d/(W*1.1));p.px-=dx/d*k*40*U;p.py-=dy/d*k*40*U+k*30*U;}
   pins=pins.filter(p=>p.pin);

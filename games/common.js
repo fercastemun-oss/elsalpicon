@@ -59,8 +59,8 @@ function gib(wx,wy,p,k){const a=Math.random()*6.283,v=R(150,540)*Math.sqrt(p),to
 function pool(wx,wy,r,top){G.pools.push({x:wx,y:wy,r:0,R:Math.min(r,90),ry:top?0.78:0.26,t:0,seed:Math.random()*99});}
 function splat(wx,wy,vx,vy,r,top){const sp=Math.hypot(vx,vy);const a=Math.atan2(top?vy:0.0001,top?vx:(vx>=0?1:-1));const L=Math.min(5,1+sp/260);
  G.splats.push({x:wx,y:wy,r:r*1.2,a,L:top?L:Math.min(3,L),ry:top?1:0.35,t:0,sat:Array.from({length:Math.min(6,Math.floor(sp/150))},()=>({d:R(1.4,3.5),o:R(-0.5,0.5),r:R(0.2,0.5)}))});}
-G.screen=(n=6)=>{if(!G.on)return;for(let i=0;i<n;i++)G.lens.push({x:R(0,W),y:R(0,H*0.8),r:R(14,55),t:0,T:R(4,7),seed:Math.random()*99,drips:Array.from({length:Math.floor(R(0,3.5))},()=>({o:R(-0.6,0.6),len:0,max:R(40,220),v:R(20,70),w:R(0.12,0.22)})),spk:Array.from({length:Math.floor(R(4,10))},()=>({a:R(0,6.28),d:R(1.2,2.4),r:R(0.04,0.14)}))});};
-function trim(){const cap=(a,n)=>{if(a.length>n)a.splice(0,a.length-n);};cap(G.drops,1400);cap(G.gibs,60);cap(G.pools,240);cap(G.splats,500);cap(G.wall,300);cap(G.lens,30);cap(G.arts,8);}
+G.screen=(n=6)=>{if(!G.on)return;try{if(+localStorage.getItem('monkeyPullLens'))return;}catch(e){}n=Math.min(n,2);for(let i=0;i<n;i++)G.lens.push({x:Math.random()<0.5?R(14,W*0.18):W-R(14,W*0.18),y:R(H*0.1,H*0.8),r:R(7,15),t:0,T:R(1.6,2.6),seed:Math.random()*99,drips:Array.from({length:Math.floor(R(0,3.5))},()=>({o:R(-0.6,0.6),len:0,max:R(15,50),v:R(15,35),w:R(0.12,0.22)})),spk:Array.from({length:Math.floor(R(4,10))},()=>({a:R(0,6.28),d:R(1.2,2.4),r:R(0.04,0.14)}))});};
+function trim(){const cap=(a,n)=>{if(a.length>n)a.splice(0,a.length-n);};cap(G.drops,1400);cap(G.gibs,60);cap(G.pools,240);cap(G.splats,500);cap(G.wall,300);cap(G.lens,5);cap(G.arts,8);}
 G.clear=()=>{G.drops=[];G.mist=[];G.gibs=[];G.pools=[];G.splats=[];G.wall=[];G.lens=[];G.arts=[];};
 let last=performance.now();
 function step(dt){const g=1700,top=G.view==='top';
@@ -69,7 +69,7 @@ function step(dt){const g=1700,top=G.view==='top';
  for(const d of G.drops){if(top){d.vz-=g*0.9*dt;d.z+=d.vz*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.z<=0){d.dead=1;if(d.fine){if(Math.random()<0.5)G.splats.push({x:d.x,y:d.y,r:d.r,a:0,L:1,ry:1,t:0,sat:[]});}else if(Math.random()<0.6)splat(d.x,d.y,d.vx,d.vy,d.r,true);else pool(d.x,d.y,d.r*R(1.5,2.6),true);}}
   else{d.vy+=g*dt;d.vx*=0.998;d.x+=d.vx*dt;d.y+=d.vy*dt;
    // algunas gotas se estrellan contra la pared del fondo y escurren
-   if(!d.fine&&!d.noWall&&Math.random()<dt*0.9&&Math.hypot(d.vx,d.vy)>250){d.dead=1;G.wall.push({x:d.x,y:d.y,r:d.r*R(1,1.8),a:Math.atan2(d.vy,d.vx),L:Math.min(3.5,1+Math.hypot(d.vx,d.vy)/350),t:0,drip:Math.random()<0.45?0:-1,dl:0,dmax:R(15,90)});continue;}
+   if(!d.fine&&!d.noWall&&Math.random()<dt*0.35&&Math.hypot(d.vx,d.vy)>250){d.dead=1;G.wall.push({x:d.x,y:d.y,r:d.r*R(1,1.8),a:Math.atan2(d.vy,d.vx),L:Math.min(3.5,1+Math.hypot(d.vx,d.vy)/350),t:0,drip:Math.random()<0.45?0:-1,dl:0,dmax:R(15,90)});continue;}
    const f=fy(d.x);if(d.y>=f){d.dead=1;if(d.fine)G.splats.push({x:d.x,y:f,r:d.r*1.2,a:0,L:1,ry:0.35,t:0,sat:[]});else{splat(d.x,f,d.vx,d.vy,d.r,false);if(d.r>2.6)pool(d.x,f,d.r*R(1.8,3.4),false);}}else if(d.y+G.cam.y>H+200)d.dead=1;}}
  G.drops=G.drops.filter(d=>!d.dead);
  for(const s of G.mist){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;}G.mist=G.mist.filter(s=>s.t<s.T);
@@ -80,14 +80,14 @@ function step(dt){const g=1700,top=G.view==='top';
   if(!b.rest&&Math.random()<0.5)drop(b.x,b.y,b.vx*0.25,b.vy*0.25,R(0.9,2),{z:b.z||0});}
  G.gibs=G.gibs.filter(b=>!b.dead&&b.t<(top?18:40));
  for(const p of G.pools){p.t+=dt;p.r+=(p.R-p.r)*Math.min(1,dt*1.6);}
- const life=top?16:45;G.pools=G.pools.filter(p=>p.t<life);G.splats=G.splats.filter(s=>(s.t+=dt)<life);G.wall=G.wall.filter(w=>w.t<life);
+ const life=top?16:45;G.pools=G.pools.filter(p=>p.t<life);G.splats=G.splats.filter(s=>(s.t+=dt)<life);G.wall=G.wall.filter(w=>w.t<12);
  for(const l of G.lens){l.t+=dt;for(const d of l.drips)if(d.len<d.max)d.len+=d.v*dt*(1-l.t/l.T);}G.lens=G.lens.filter(l=>l.t<l.T);}
 function blob(cx,cy,r,ry,seed,n=14){x.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,k=0.84+0.1*Math.sin(seed+i*2.3)+0.06*Math.sin(seed*1.7+i*5.1);x.lineTo(cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*ry*k);}x.closePath();}
 function tear(cx,cy,r,a,L,ry){x.save();x.translate(cx,cy);x.scale(1,ry);x.rotate(a);x.beginPath();x.arc(0,0,r,Math.PI/2,Math.PI*1.5,true);x.quadraticCurveTo(-r*L*0.2,-r*0.6,-r*L,0);x.quadraticCurveTo(-r*L*0.2,r*0.6,0,r);x.closePath();x.restore();}
 function lifeA(t,life){return Math.min(1,(life-t)/4);}
 function draw(){x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);const cx=G.cam.x,cy=G.cam.y,top=G.view==='top',life=top?16:45;
  // pared del fondo (solo vista lateral)
- for(const w of G.wall){const c=mix(FRESH,DRY,age(w.t)),A=lifeA(w.t,life)*0.85;x.globalAlpha=A;x.fillStyle=col(c);tear(w.x+cx,w.y+cy,w.r,w.a+Math.PI,w.L,1);x.fill();
+ for(const w of G.wall){const c=mix(FRESH,DRY,age(w.t)),A=lifeA(w.t,12)*0.55;x.globalAlpha=A;x.fillStyle=col(c);tear(w.x+cx,w.y+cy,w.r,w.a+Math.PI,w.L,1);x.fill();
   if(w.drip>=0&&w.dl>1){x.fillRect(w.x+cx-w.r*0.3,w.y+cy,w.r*0.6,w.dl);x.beginPath();x.arc(w.x+cx,w.y+cy+w.dl,w.r*0.45,0,7);x.fill();}}
  x.globalAlpha=1;
  // charcos: borde oscuro, cuerpo con coagulación, menisco y brillo
@@ -121,7 +121,7 @@ function draw(){x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);const cx=G.
    x.globalAlpha=0.35+wet*0.5;x.fillStyle='#fff';x.beginPath();x.ellipse(-s*0.35,-s*0.35,s*0.22,s*0.08,-0.6,0,7);x.fill();x.globalAlpha=1;}
   x.restore();}
  // sangre en la cámara
- for(const l of G.lens){const k=l.t/l.T,a=k<0.75?0.9:0.9*(1-(k-0.75)/0.25);const X=l.x,Y=l.y,c=mix(FRESH,DRY,k*0.8);x.globalAlpha=a;
+ for(const l of G.lens){const k=l.t/l.T,a=k<0.5?0.5:0.5*(1-(k-0.5)/0.5);const X=l.x,Y=l.y,c=mix(FRESH,DRY,k*0.8);x.globalAlpha=a;
   x.fillStyle=col(c,0.9);blob(X,Y,l.r,1,l.seed,16);x.fill();for(const s of l.spk){x.beginPath();x.arc(X+Math.cos(s.a)*l.r*s.d,Y+Math.sin(s.a)*l.r*s.d,l.r*s.r,0,7);x.fill();}
   for(const d of l.drips){const dx=X+d.o*l.r,w=l.r*d.w;x.fillRect(dx-w/2,Y,w,d.len+l.r*0.5);x.beginPath();x.ellipse(dx,Y+d.len+l.r*0.5,w*0.75,w,0,0,7);x.fill();}
   const gr=x.createRadialGradient(X,Y,l.r*0.2,X,Y,l.r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(30,0,0,.55)');x.fillStyle=gr;blob(X,Y,l.r,1,l.seed,16);x.fill();

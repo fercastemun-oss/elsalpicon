@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Salpicón — Juegos gore gratis en tu navegador</title>
+<meta name="description" content="El Salpicón: juegos de navegador gratis llenos de gore de caricatura. Ajedrez con duelos 3D a muerte, ragdolls, aplastacoches, lucha libre y más.">
+<meta property="og:title" content="El Salpicón"><meta property="og:description" content="Juegos gore de caricatura gratis. Sin descargas."><meta name="theme-color" content="#d7193a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 48'%3E%3Cpath d='M21 2C21 2 4 22 4 31a17 17 0 0 0 34 0C38 22 21 2 21 2Z' fill='%23d7193a' stroke='%232a1418' stroke-width='3'/%3E%3Ccircle cx='15' cy='29' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Portal de juegos de navegador con estilo de cuadrícula colorida, lleno de minijuegos gore de caricatura: arrancar extremidades, lanzar a un doble de riesgo con un cañón, aplastar zombis de papel y esquivar sierras en una fábrica en blanco y negro. Cada juego tiene su propia estética: caricatura, pixel art, papel recortado y cine negro. Es como un sitio de juegos gratis tipo arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d7193a,#3a0812);--bg2:light-dark(#b3102c,#2a050c);--card:light-dark(#fff,#1e1418);--ink:light-dark(#2a1418,#fbeef0);--on:#fff;--acc:#ffd23f;--sh:light-dark(#7a0a1c,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(16px,calc(50% - 620px))}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:36px/1 'Lilita One',system-ui;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 var(--sh)}
+.logo small{font-size:.5em;opacity:.85;margin-left:2px}
+.logo svg{width:42px;height:48px;flex:none;filter:drop-shadow(0 3px 0 var(--sh))}
+.search{flex:1 1 220px;max-width:420px;margin-left:auto;position:relative}
+.search input{width:100%;font:800 16px Nunito,system-ui;padding:12px 16px 12px 44px;border-radius:999px;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--sh)}
+.search input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.search svg{position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink);opacity:.6}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(16px,calc(50% - 620px)) 6px}
+.chips button{font:800 15px Nunito,system-ui;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--bg2);color:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);color:#2a1418;box-shadow:0 3px 0 var(--sh)}
+.chips button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{padding:12px max(16px,calc(50% - 620px)) 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.tile{position:relative;display:block;border-radius:22px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 6px 0 var(--sh);transition:transform .15s}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px) rotate(-.6deg)}.tile:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.tile img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#222}
+.tile .tx{padding:10px 14px 14px}
+.tile h3{margin:0;font:24px/1.1 'Lilita One',system-ui}
+.tile p{margin:4px 0 0;font-size:14px;opacity:.75}
+.tag{position:absolute;top:10px;left:10px;font:800 13px Nunito,system-ui;padding:3px 10px;border-radius:999px;background:var(--acc);color:#2a1418}
+.tile.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center}.tile.big img{height:100%;max-height:380px}.tile.big .tx{padding:22px 26px}.tile.big h3{font-size:46px}.tile.big p{font-size:17px}
+.tile.big .tx:after{content:'Jugar ▶';display:inline-block;margin-top:16px;font:22px/1 'Lilita One',system-ui;background:var(--bg);color:#fff;padding:12px 22px;border-radius:999px;box-shadow:0 4px 0 var(--sh)}
+@media(max-width:640px){.tile.big{display:block}.tile.big img{height:auto}.tile.big h3{font-size:30px}.tile.big .tx{padding:10px 14px 16px}}
+h2{font:30px/1.1 'Lilita One',system-ui;margin:34px 0 14px;text-shadow:0 3px 0 var(--sh)}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.rec{background:var(--bg2);border-radius:18px;padding:14px 16px}.rec b{display:block;font:34px/1 'Lilita One',system-ui;color:var(--acc)}.rec span{font-size:14px;opacity:.85}
+.empty{opacity:.8;font-weight:800}
+footer{padding:20px max(16px,calc(50% - 620px)) 30px;font-size:14px;opacity:.75}
+#player{position:fixed;inset:0;display:none;flex-direction:column;background:#0d0608;z-index:5}
+#player.on{display:flex}
+.pbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg)}
+.pbar button{font:800 15px Nunito,system-ui;min-height:44px;min-width:44px;padding:8px 14px;border-radius:14px;border:0;background:var(--bg2);color:#fff;cursor:pointer}
+.pbar button:focus-visible{outline:3px solid var(--acc)}
+.pbar h1{margin:0 auto 0 4px;font:24px/1 'Lilita One',system-ui;text-shadow:0 2px 0 var(--sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame{flex:1;width:100%;border:0;background:#000}
+.more{display:flex;gap:10px;overflow-x:auto;padding:8px 10px;background:var(--bg2);scroll-snap-type:x mandatory}
+.more a{flex:none;width:150px;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;font:800 13px Nunito,system-ui}
+.more img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.more span{display:block;padding:4px 8px}
+@media(max-height:560px){.more{display:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style></head><body>
+<header>
+  <a class="logo" href="#" aria-label="El Salpicón, inicio"><svg viewBox="0 0 42 48" aria-hidden="true"><path d="M21 2C21 2 4 22 4 31a17 17 0 0 0 34 0C38 22 21 2 21 2Z" fill="#fff" stroke="#2a1418" stroke-width="3"/><path d="M21 12C21 12 10 25 10 31a11 11 0 0 0 22 0c0-6-11-19-11-19Z" fill="#d7193a"/><circle cx="15" cy="29" r="3" fill="#fff"/></svg><span>El Salpicón<small>.com</small></span></a>
+  <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar juegos" aria-label="Buscar juegos"></label>
+</header>
+<div class="chips" id="chips"></div>
+<main>
+  <div class="grid" id="grid"></div>
+  <h2>Tus récords</h2>
+  <div class="recs" id="recs"></div>
+</main>
+<footer><b>El Salpicón</b> · Juegos gore de caricatura, gratis y sin descargas. · <a href="#acerca" id="ab" style="color:inherit">Acerca de</a><br>Tus récords se guardan solo en este navegador. Contenido con sangre de caricatura: no apto para menores pequeños.</footer>
+<dialog id="acerca" style="max-width:520px;border:0;border-radius:18px;padding:22px 26px;font:16px Nunito,system-ui;box-shadow:0 10px 0 #7a0c1e"><h2 style="font:30px 'Lilita One',system-ui;margin:0 0 8px;color:#d7193a">Acerca de El Salpicón</h2>
+<p>El Salpicón es un portal de juegos hechos a mano para jugar directo en el navegador: sin descargas, sin cuentas y sin anuncios.</p><p>Cada juego tiene su propio estilo de arte: pixel art, papel, cine negro, plastilina, VHS, cómic, lucha libre y ajedrez gótico con duelos 3D.</p><p>Todo el gore es de caricatura.</p>
+<form method="dialog"><button style="font:20px 'Lilita One',system-ui;background:#d7193a;color:#fff;border:0;border-radius:12px;padding:8px 22px;cursor:pointer">Cerrar</button></form></dialog>
+<div id="player" role="dialog" aria-label="Jugando">
+  <div class="pbar"><button id="back" aria-label="Volver al inicio">← Inicio</button><h1 id="ptitle"></h1><button id="restart" aria-label="Reiniciar juego">↻</button><button id="fs" aria-label="Pantalla completa">⛶</button></div>
+  <iframe id="frame" title="Juego" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <div class="more" id="more"></div>
+</div>
+<script>
+{
+const GAMES=[
+  {id:'monkey-pull',name:'Monkey Pull',file:'games/monkey-pull.html',img:'thumbs/monkey-pull.jpg',style:'Caricatura',cats:['ragdoll','sandbox'],desc:'Arráncale los brazos, pisa su cabeza y usa más de 20 herramientas: cuchillo, sierra, nuclear, meteorito…',rec:'monkeyPullBest',recL:'extremidades arrancadas'},
+  {id:'canonazo',name:'Cañonazo',file:'games/canonazo.html',img:'thumbs/canonazo.jpg',style:'Pixel art',cats:['ragdoll','habilidad'],desc:'Dispara a un doble de riesgo contra sierras, pinchos y bombas. Gana por distancia y gore.',rec:'canonBest',recL:'puntos'},
+  {id:'zombis',name:'Aplasta Zombis',file:'games/zombis.html',img:'thumbs/zombis.jpg',style:'Papel',cats:['reflejos'],desc:'Zombis de papel salen de sus tumbas. Aplástalos con el mazo y no toques las bombas.',rec:'zombisBest',recL:'puntos'},
+  {id:'sierras',name:'Sierras Noir',file:'games/sierras.html',img:'thumbs/sierras.jpg',style:'Cine negro',cats:['reflejos','habilidad'],desc:'Un detective en una fábrica donde llueven sierras. Cada golpe le corta algo.',rec:'sierraBest',recL:'puntos'},
+  {id:'agujero',name:'Agujero Negro',file:'games/agujero.html',img:'thumbs/agujero.jpg',style:'Isométrico',cats:['habilidad'],desc:'Eres un agujero en una ciudad pastel. Traga flores, coches, casas… y a los otros agujeros.',rec:'agujeroBest',recL:'puntos'},
+  {id:'aplastacoches',name:'Aplastacoches',file:'games/aplastacoches.html',img:'thumbs/aplastacoches.jpg',style:'Cómic pop-art',cats:['sandbox'],desc:'Una prensa hidráulica gigante. Aplasta coches, saca chatarra y mejora la prensa.',rec:'aplastaBest',recL:'coches aplastados'},
+  {id:'lucha',name:'Lucha Caótica',file:'games/lucha.html',img:'thumbs/lucha.jpg',style:'Lucha libre',cats:['ragdoll','reflejos'],desc:'Luchadores ragdoll de un solo botón. Contra la CPU o contra un amigo en la misma pantalla.',rec:'luchaBest',recL:'victorias'},
+  {id:'elastico',name:'Mono Elástico',file:'games/elastico.html',img:'thumbs/elastico.jpg',style:'Plastilina',cats:['habilidad'],desc:'Estira los brazos, agárrate de bolitas y lánzate como resortera antes de que suba la lava.',rec:'elasticoBest',recL:'metros'},
+  {id:'hotel',name:'Hotel de Anomalías',file:'games/hotel.html',img:'thumbs/hotel.jpg',style:'VHS',cats:['habilidad'],desc:'Vigila las cámaras de un hotel a las 3 AM. ¿Qué cambió en el cuarto? No te equivoques.',rec:'hotelBest',recL:'cuartos'},
+  {id:'ajedrez',name:'Ajedrez Sangriento',file:'games/ajedrez.html',img:'thumbs/ajedrez.jpg',style:'Gótico',cats:['habilidad'],desc:'Ajedrez de verdad, pero cada captura es un duelo a muerte en 3D. 18 armas, 12 habilidades y 6 jefes: de la Rata Carnicera a El Verdugo.',rec:'ajedrezBest',recL:'victorias vs CPU'}];
+const CATS=[['todos','Todos'],['ragdoll','Ragdoll'],['reflejos','Reflejos'],['habilidad','Habilidad'],['sandbox','Sandbox']];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cat='todos';
+const tile=(g,big)=>`<a class="tile${big?' big':''}" href="#${g.id}"><img src="${g.img}" alt="Captura de ${esc(g.name)}" loading="lazy"><span class="tag">${esc(g.style)}</span><div class="tx"><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p></div></a>`;
+function renderGrid(){const q=$('q').value.trim().toLowerCase();const list=GAMES.filter(g=>(cat==='todos'||g.cats.includes(cat))&&(!q||(g.name+' '+g.desc+' '+g.style).toLowerCase().includes(q)));
+  $('grid').innerHTML=list.length?list.map((g,i)=>tile(g,i===0&&cat==='todos'&&!q)).join(''):'<p class="empty">No hay juegos con ese nombre.</p>';}
+function renderChips(){$('chips').innerHTML=CATS.map(([k,l])=>`<button aria-pressed="${k===cat}" data-c="${k}">${l}</button>`).join('');}
+function recs(){$('recs').innerHTML=GAMES.map(g=>{let v=0;try{v=+localStorage.getItem(g.rec)||0;}catch(e){}return`<div class="rec"><span>${esc(g.name)}</span><b>${v}</b><span>${esc(g.recL)}</span></div>`;}).join('');}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderChips();renderGrid();});
+$('q').addEventListener('input',renderGrid);
+function route(){const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id);const pl=$('player');
+  if(g){$('ptitle').textContent=g.name;if($('frame').dataset.id!==g.id){$('frame').src=g.file;$('frame').dataset.id=g.id;}$('more').innerHTML=GAMES.filter(x=>x!==g).map(x=>`<a href="#${x.id}"><img src="${x.img}" alt=""><span>${esc(x.name)}</span></a>`).join('');pl.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{try{$('frame').focus();}catch(e){}},100);}
+  else{pl.classList.remove('on');$('frame').src='about:blank';$('frame').dataset.id='';document.body.style.overflow='';recs();}}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash='';};
+$('restart').onclick=()=>{const f=$('frame');f.src=f.src;};
+$('fs').onclick=()=>{const el=$('frame');try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('player').classList.contains('on')&&!document.fullscreenElement)location.hash='';});
+renderChips();renderGrid();recs();route();
+}
+document.getElementById('ab').onclick=e=>{e.preventDefault();document.getElementById('acerca').showModal();};
+</script></body></html>

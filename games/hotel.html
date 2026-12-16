@@ -76,11 +76,11 @@ let st,room0,room1,target,phase,t,score,miss,best=0,flash=0,noiseT=0,mark=null,c
 function newRound(){room0=room();room1=clone(room0);target=null;
  if(Math.random()<0.62){for(let tries=0;tries<20;tries++){const [sel,mut,name]=pick(AN);let o=sel(room1);if(!o)continue;if(!mut){room1.o.push(o);}else mut(o);target=room1.o.indexOf(o);room1.aname=name;break;}}
  phase='look';t=Math.max(2.2,4.5-score*0.12);mark=null;okB.hidden=true;}
-function start(){score=0;miss=0;msg.style.display='none';newRound();st=1;}
+function start(){C.gore.clear();score=0;miss=0;msg.style.display='none';newRound();st=1;}
 document.getElementById('go').onclick=()=>{C.audio();start();};
 function answer(idx){if(phase!=='judge')return;okB.hidden=true;const right=idx===target||(idx===-2&&target===null);
  phase='result';t=1.6;mark={idx:target,right};
- if(right){score++;C.coin();if(score%5===0&&miss>0){miss--;C.blip(880);}}else{miss++;C.groan();shake=0.5;flash=0.6;if(target!==null){const o=room1.o[target];C.splat(0.6);}}
+ if(right){score++;C.coin();if(score%5===0&&miss>0){miss--;C.blip(880);}}else{miss++;C.groan();shake=0.5;flash=0.6;C.gore.screen(9);if(target!==null){const o=room1.o[target];C.splat(0.6);}}
 }
 okB.onclick=()=>answer(-2);
 function hitObj(mx,my){let bi=-1,bd=28;room1.o.forEach((o,i)=>{if(o.gone){if(i!==target)return;}const d=Math.hypot(o.x-mx,(o.y-(o.k==='puerta'?12:o.k==='lampara'?8:0))-my);if(d<bd){bd=d;bi=i;}});return bi;}

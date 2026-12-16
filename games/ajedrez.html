@@ -138,7 +138,7 @@ function say(k){const L=(boss.L||GM),a=L[k]||GM[k];gmSay={s:a[Math.random()*a.le
 function gmReact(m){if(boss.id==='payaso'&&chaosPick&&Math.random()<0.5){gmSay={s:['¡Jugada al azar! ¿O no? Jajaja.','¡Cerré los ojos para esa!','¡Elegida por mi pollo de goma!'][Math.random()*3|0],t:3};return;}if(gmBook&&Math.random()<0.35)say('book');else if(m.cap)say('capture');else{const s2=make(st,m);if(inCheck(s2,'w'))say('check');}}
 let fights=true,st=init(),hist=[],mode=-1,sel=-1,moves=[],anim=null,over=false,thinking=false,lastM=null,dead={w:[],b:[]},corpses=[],drops=[],fx=[],shake=0,msgT=null;
 const stain=document.createElement('canvas');stain.width=stain.height=640;const sx=stain.getContext('2d');
-function newGame(m,bi){mode=m;if(m===4)boss=BOSSES[bi];gmSay=null;if(m===4)setTimeout(()=>say('start'),400);st=init();hist=[];sel=-1;moves=[];anim=null;over=false;thinking=false;lastM=null;dead={w:[],b:[]};corpses=[];drops=[];fx=[];sx.clearRect(0,0,640,640);msg.style.display='none';status();}
+function newGame(m,bi){C.gore.clear();C.gore.view='top';mode=m;if(m===4)boss=BOSSES[bi];gmSay=null;if(m===4)setTimeout(()=>say('start'),400);st=init();hist=[];sel=-1;moves=[];anim=null;over=false;thinking=false;lastM=null;dead={w:[],b:[]};corpses=[];drops=[];fx=[];sx.clearRect(0,0,640,640);msg.style.display='none';status();}
 document.querySelectorAll('#card button[data-m]').forEach(b=>b.onclick=()=>{C.audio();newGame(+b.dataset.m);});renderBosses();
 document.getElementById('menu').onclick=()=>{document.getElementById('mt').textContent='Ajedrez Sangriento';document.getElementById('mb').innerHTML='<p>Elige cómo jugar.</p>';msg.style.display='grid';};
 document.getElementById('fights').onclick=e=>{fights=!fights;e.target.textContent='⚔ Duelos: '+(fights?'Sí':'No');};
@@ -175,13 +175,13 @@ function spray(x,y,n,pw,dx=0){for(let i=0;i<n;i++){const a=R(0,6.283),v=R(20,160
 const KILL={P:'aplastado',N:'pisoteado',B:'bendecido a golpes',R:'aplastado por una torre',Q:'ejecutado por la reina',K:'ejecutado por el rey'};
 function kill(p,sq,by,val){const c=sqC(sq),big=val>=500;const dx=(Math.random()<.5?-1:1);
  corpses.push({p,x:c.x,y:c.y,t:0,hx:0,hy:0,hz:0,hvx:dx*R(60,160)*SQ/64,hvy:R(-40,40),hvz:R(220,340)*SQ/64,hr:0,hvr:dx*R(6,14),br:0,bdir:-dx});
- spray(c.x,c.y-SQ*0.1,big?90:45,big?1.6:1,dx*80);C.splat(big?1.5:1);C.hit();shake=big?0.35:0.15;
+ spray(c.x,c.y-SQ*0.1,big?90:45,big?1.6:1,dx*80);C.gore.burst(c.x,c.y-SQ*0.1,big?2:1,{bone:1,eye:big,vx:dx*80});C.splat(big?1.5:1);C.hit();shake=big?0.35:0.15;
  sx.fillStyle='rgba(110,0,0,.55)';const k=640/B;blob((c.x-BX)*k,(c.y-BY)*k,SQ*k*0.32*(big?1.4:1));
  fx.push({x:c.x,y:c.y-SQ*0.5,s:by==='P'&&up(p)==='Q'?'¡HUMILLACIÓN!':big?'¡DECAPITADO!':pick(['¡ZAS!','¡CHOF!','¡SPLAT!','¡CRAC!']),t:1});}
 const pick=a=>a[Math.random()*a.length|0];
 function blob(x,y,r){sx.beginPath();const n=11;for(let i=0;i<=n;i++){const a=i/n*6.283,k=r*R(0.6,1.15);sx.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k*0.8);}sx.fill();for(let i=0;i<5;i++){sx.beginPath();sx.arc(x+R(-r*1.6,r*1.6),y+R(-r,r),R(1,r*0.25),0,7);sx.fill();}}
 function mateFx(){const ks=kingSq(st.b,st.turn),c=sqC(ks);msgT=1800;const p=st.b[ks];
- setTimeout(()=>{st.b[ks]='';kill(p,ks,'K',2000);spray(c.x,c.y,160,2.2);C.boom();shake=0.8;fx.push({x:c.x,y:c.y-SQ,s:'¡JAQUE MATE!',t:2});
+ setTimeout(()=>{st.b[ks]='';kill(p,ks,'K',2000);spray(c.x,c.y,160,2.2);C.gore.burst(c.x,c.y,3,{bone:1,eye:1,gibs:6});C.gore.screen(8);C.boom();shake=0.8;fx.push({x:c.x,y:c.y-SQ,s:'¡JAQUE MATE!',t:2});
   const humanWin=mode>0&&st.turn==='b';finish(mode>0?(humanWin?'¡Victoria!':'Derrota'):'Jaque mate',mode>0?(humanWin?'El rey de obsidiana perdió la cabeza.':'Tu rey de hueso perdió la cabeza.'):`Gana ${st.turn==='w'?'Obsidiana':'Hueso'}.`,humanWin);},500);}
 cv.addEventListener('pointerdown',e=>{C.audio();if(Duelo.on)return;if(mode<0||anim||thinking||over||st.turn===cpuCol())return;
  const c=Math.floor((e.clientX-BX)/SQ),r=Math.floor((e.clientY-BY)/SQ);if(!on(r,c))return;const i=r*8+c;

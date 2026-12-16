@@ -21,14 +21,14 @@ const RED='#e01020',INK='#f2f2f2';
 let W,H,DPR,GY,vig;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;GY=H-60;vig=null;}addEventListener('resize',rs);rs();
 const ORDER=['lh','rh','lf','rf','head'];
 let pl=null,saws=[],clues=[],parts=[],items=[],anvils=[],slowT=0,anvT=8,play=false,t=0,score=0,txt=[],tx=null,keys={},spawnT=1,shake=0,dead=0,seed=1,boilT=0;
-function start(){pl={x:W/2,vx:0,lost:new Set(),hurtT:0,inv:0,face:1,shield:0};saws=[];clues=[];items=[];anvils=[];slowT=0;anvT=8;parts=[];txt=[];t=0;score=0;spawnT=1;C.blood=[];C.stains=[];play=true;dead=0;msg.style.display='none';}
+function start(){C.gore.clear();C.gore.floor=()=>GY;pl={x:W/2,vx:0,lost:new Set(),hurtT:0,inv:0,face:1,shield:0};saws=[];clues=[];items=[];anvils=[];slowT=0;anvT=8;parts=[];txt=[];t=0;score=0;spawnT=1;C.blood=[];C.stains=[];play=true;dead=0;msg.style.display='none';}
 document.getElementById('go').onclick=()=>{C.audio();start();};
 cv.addEventListener('pointerdown',e=>{C.audio();tx=e.clientX;});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')tx=e.clientX;});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code.startsWith('Arrow'))tx=null;});addEventListener('keyup',e=>keys[e.code]=0);
 const S=1.1;
 function body(){const b=pl.lost,legs=2-(b.has('lf')?1:0)-(b.has('rf')?1:0),y=GY-(legs?58:30)*S;return{x:pl.x,y,hx:pl.x,hy:y-52*S,legs};}
 function cut(){const n=ORDER.find(k=>!pl.lost.has(k));pl.lost.add(n);const B=body();const pos={lh:[-28,-8],rh:[28,-8],lf:[-12,40],rf:[12,40],head:[0,-52]}[n];const x=B.x+pos[0]*S,y=B.y+pos[1]*S;
-  parts.push({n,x,y,vx:C.rand(-260,260),vy:C.rand(-700,-400),a:0,va:C.rand(-10,10)});C.spray(x,y,60,580);C.splat(1.4);C.saw();shake=14;pl.inv=1.1;pl.hurtT=0.6;
+  parts.push({n,x,y,vx:C.rand(-260,260),vy:C.rand(-700,-400),a:0,va:C.rand(-10,10)});C.spray(x,y,60,580);C.gore.burst(x,y,n==='head'?2.6:1.5,{bone:1,eye:n==='head'});C.gore.screen(n==='head'?7:2);C.splat(1.4);C.saw();shake=14;pl.inv=1.1;pl.hurtT=0.6;
   txt.push({x,y:y-30,s:n==='head'?'CASO CERRADO.':'¡ZAS!',t:1.4});if(n==='head'){dead=1;play=false;setTimeout(end,1700);}else C.groan();}
 function end(){const b=C.best('sierraBest',Math.floor(score));document.getElementById('mt').innerHTML='CASO <b>CERRADO</b>';document.getElementById('mb').innerHTML=`<p>Sobreviviste ${t.toFixed(1)} segundos.</p><p style="color:#fff;font-size:24px">Puntos: ${Math.floor(score)}</p><p>Récord: ${b}</p>`;document.getElementById('go').textContent='Otra vez';msg.style.display='grid';}
 function step(dt){shake*=0.88;boilT+=dt;if(boilT>0.11){boilT=0;seed=Math.random()*1000;}C.updBlood(dt,()=>GY);for(const x of txt){x.t-=dt;x.y-=30*dt;}txt=txt.filter(x=>x.t>0);

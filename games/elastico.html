@@ -20,7 +20,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),msg=document.getE
 let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}addEventListener('resize',rs);rs();
 const REACH=200,REST=55,PCOL=['#ff6b6b','#ffd23f','#6ab0ff','#7ad07a','#c58aff','#ff9a4a'];
 let bans=0,m,pegs,lava,camY,play=false,aim=null,best=0,blobs=[],boil=0,bT=0,shootT=0,txt=[];
-function start(){pegs=[];let y=H-160;pegs.push({x:W/2,y,r:16,c:PCOL[0]});for(let i=0;i<400;i++){y-=C.rand(110,170);pegs.push({x:C.rand(60,W-60),y,r:C.rand(13,18),c:PCOL[i%PCOL.length],ban:Math.random()<0.12,typ:i>4?(Math.random()<0.1?'spring':Math.random()<0.12?'crumble':''):''});}
+function start(){C.gore.clear();C.gore.floor=()=>lava;pegs=[];let y=H-160;pegs.push({x:W/2,y,r:16,c:PCOL[0]});for(let i=0;i<400;i++){y-=C.rand(110,170);pegs.push({x:C.rand(60,W-60),y,r:C.rand(13,18),c:PCOL[i%PCOL.length],ban:Math.random()<0.12,typ:i>4?(Math.random()<0.1?'spring':Math.random()<0.12?'crumble':''):''});}
   m={x:W/2,y:H-160+REST,px:W/2,py:H-160+REST,peg:pegs[0],arm:1,squash:1,face:1,dead:0};lava=H+140;camY=0;best=0;bans=0;blobs=[];txt=[];play=true;msg.style.display='none';}
 document.getElementById('go').onclick=()=>{C.audio();start();};
 const wy=y=>y+camY;
@@ -37,8 +37,8 @@ function step(dt){if(pegs)for(const p of pegs){if(p.boing)p.boing=Math.max(0,p.b
   m.face=vx>0.5?1:vx<-0.5?-1:m.face;m.squash+=((1+Math.min(0.35,Math.abs(vy)*0.02))-m.squash)*0.2;shootT-=dt;
   const h=Math.max(0,Math.round((H-160-m.y)/40));if(h>best)best=h;
   const sp=40+Math.min(140,best*0.9);lava-=sp*dt;if(lava>m.y+H*0.75)lava=m.y+H*0.75;
-  camY+=((H*0.55-m.y)-camY)*Math.min(1,dt*4);
-  if(m.y>lava-14){play=false;m.dead=1;C.splat(1.5);C.boom();for(let i=0;i<40;i++)blobs.push({x:m.x,y:m.y,vx:C.rand(-400,400),vy:C.rand(-700,-200),r:C.rand(4,12),c:Math.random()<0.6?'#c8743a':'#f2c99a'});setTimeout(end,1100);}}
+  camY+=((H*0.55-m.y)-camY)*Math.min(1,dt*4);C.gore.cam.y=camY;
+  if(m.y>lava-14){play=false;m.dead=1;C.splat(1.5);C.boom();C.gore.burst(m.x,m.y,3,{bone:1,eye:1,gibs:7});C.gore.screen(6);for(let i=0;i<40;i++)blobs.push({x:m.x,y:m.y,vx:C.rand(-400,400),vy:C.rand(-700,-200),r:C.rand(4,12),c:Math.random()<0.6?'#c8743a':'#f2c99a'});setTimeout(end,1100);}}
 function end(){const b=C.best('elasticoBest',best);document.getElementById('mt').textContent='¡Splash de plastilina!';document.getElementById('mb').innerHTML=`<p style="font-size:26px">Altura: ${best} m</p><p>Récord: ${b} m</p>`;document.getElementById('go').textContent='Otra vez';msg.style.display='grid';}
 let rn=0;const rr=()=>{rn=(rn*9301+49297)%233280;return rn/233280-0.5;};
 function clay(x,y,r,col,ry=r,seed=0){rn=(boil+seed*13)|0;ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(-r*0.35,-ry*0.4,r*0.1,0,0,Math.max(r,ry)*1.1);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(0.25,col);g.addColorStop(1,shadeC(col,0.7));

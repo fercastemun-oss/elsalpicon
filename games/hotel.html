@@ -12,7 +12,7 @@ button:hover{background:#e8e8e8;color:#000}button:focus-visible{outline:3px soli
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="ui"><button id="ok" hidden>▶ TODO NORMAL</button></div>
-<div id="msg"><div id="card"><h2 id="mt">HOTEL DE ANOMALÍAS</h2><div id="mb"><p>Eres el guardia nocturno. Mira cada cuarto en la cámara.</p><p>La señal se corta… y al volver, a veces algo cambió.</p><p>Toca lo que cambió, o pulsa <b>TODO NORMAL</b> si nada cambió.</p><p>3 errores y te quedas a dormir en el hotel. Para siempre.</p></div><button id="go">▶ PLAY</button></div></div>
+<div id="msg"><div id="card"><h2 id="mt">HOTEL DE ANOMALÍAS</h2><div id="mb"><p>Eres el guardia nocturno. Mira cada cuarto en la cámara.</p><p>La señal se corta… y al volver, a veces algo cambió.</p><p>Toca lo que cambió, o pulsa <b>TODO NORMAL</b> si nada cambió.</p><p>3 errores y te quedas a dormir en el hotel. Para siempre.</p><p>Cada 5 aciertos recuperas un ♥.</p></div><button id="go">▶ PLAY</button></div></div>
 <script src="common.js"></script>
 <script>
 {
@@ -32,6 +32,10 @@ const K={
  planta:(o)=>{l.fillStyle='#8a4a2a';l.fillRect(-6,0,12,10);l.fillStyle=o.c;for(let i=0;i<5;i++){l.beginPath();l.ellipse((i-2)*4,-6-(i%2)*4,3,8,(i-2)*0.4,0,7);l.fill();}},
  silla:(o)=>{l.save();if(o.flip)l.scale(1,-1);l.fillStyle=o.c;l.fillRect(-8,-18,3,26);l.fillRect(-8,-2,16,3);l.fillRect(5,-2,3,10);l.restore();},
  tele:(o)=>{l.fillStyle='#222';l.fillRect(-14,-11,28,22);l.fillStyle=o.on?'#9ab':'#123';l.fillRect(-11,-8,22,16);if(o.on){for(let i=0;i<20;i++){l.fillStyle=Math.random()<.5?'#fff':'#567';l.fillRect(-11+Math.random()*22|0,-8+Math.random()*16|0,2,1);}}if(o.txt){l.fillStyle='#f00';l.font='7px VT323';l.fillText('SAL',-6,2);}l.fillStyle='#111';l.fillRect(-4,11,8,3);},
+ sombra:(o)=>{l.fillStyle='rgba(5,5,10,.85)';l.beginPath();l.ellipse(0,-30,6,7,0,0,7);l.fill();l.fillRect(-7,-23,14,30);l.fillRect(-9,-20,3,20);l.fillRect(6,-20,3,20);l.fillStyle='#fff';l.fillRect(-3,-31,1,1);l.fillRect(2,-31,1,1);},
+ muneca:(o)=>{l.fillStyle='#e8c8b0';l.beginPath();l.arc(0,-8,4,0,7);l.fill();l.fillStyle='#a33';l.fillRect(-4,-4,8,8);l.fillStyle='#ff0';l.fillRect(-4,-12,8,2);l.fillStyle='#000';l.fillRect(-2,-9,1,1);l.fillRect(1,-9,1,1);},
+ pintada:(o)=>{l.fillStyle='#8a0000';l.font='16px VT323';l.fillText(o.t,-14,0);for(let i=0;i<4;i++)l.fillRect(-12+i*8,2,1,4+i*2);},
+ araña:(o)=>{l.strokeStyle='#ddd';l.lineWidth=1;l.beginPath();l.moveTo(0,-o.y);l.lineTo(0,0);l.stroke();l.fillStyle='#111';l.beginPath();l.ellipse(0,2,4,3,0,0,7);l.fill();l.strokeStyle='#111';for(const sx of[-1,1])for(let i=0;i<3;i++){l.beginPath();l.moveTo(0,2);l.lineTo(sx*7,-1+i*3);l.stroke();}},
  mancha:(o)=>{l.fillStyle='#600';l.beginPath();l.ellipse(0,0,o.s,o.s*0.4,0,0,7);l.fill();l.fillStyle='#800';l.beginPath();l.ellipse(-2,-1,o.s*0.6,o.s*0.25,0,0,7);l.fill();},
 };
 const COLS=['#7a2a2a','#2a4a7a','#2a6a3a','#7a6a2a','#6a2a6a','#2a6a6a'];
@@ -62,6 +66,11 @@ const AN=[
  [r=>r.o.find(o=>o.k==='lampara'),o=>{o.on=!o.on;},'La lámpara'],
  [r=>{const o={k:'mancha',x:R(60,260),y:R(175,190),s:R(9,14),add:1};return o;},null,'Mancha de sangre'],
  [r=>r.o.find(o=>o.k==='planta'),o=>{o.gone=1;},'Desapareció'],
+ [r=>({k:'sombra',x:R(120,300),y:R(140,150),add:1}),null,'Una sombra'],
+ [r=>{const c=r.o.find(o=>o.k==='cama');return c?{k:'muneca',x:c.x+R(-10,14),y:c.y-6,add:1}:null;},null,'Una muñeca'],
+ [r=>({k:'pintada',x:R(150,250),y:R(30,50),t:pick(['SAL','AYUDA','666','CORRE']),add:1}),null,'Pintada en la pared'],
+ [r=>({k:'araña',x:R(40,280),y:R(30,70),add:1}),null,'Una araña'],
+ [r=>{const o=pick(r.o.filter(o=>o.k==='silla'||o.k==='planta'||o.k==='lampara'));return o?{...JSON.parse(JSON.stringify(o)),x:Math.max(20,Math.min(300,o.x+pick([-1,1])*R(30,50))),add:1}:null;},null,'Objeto duplicado'],
 ];
 let st,room0,room1,target,phase,t,score,miss,best=0,flash=0,noiseT=0,mark=null,clockS=0,shake=0;
 function newRound(){room0=room();room1=clone(room0);target=null;
@@ -71,7 +80,7 @@ function start(){score=0;miss=0;msg.style.display='none';newRound();st=1;}
 document.getElementById('go').onclick=()=>{C.audio();start();};
 function answer(idx){if(phase!=='judge')return;okB.hidden=true;const right=idx===target||(idx===-2&&target===null);
  phase='result';t=1.6;mark={idx:target,right};
- if(right){score++;C.coin();}else{miss++;C.groan();shake=0.5;flash=0.6;if(target!==null){const o=room1.o[target];C.splat(0.6);}}
+ if(right){score++;C.coin();if(score%5===0&&miss>0){miss--;C.blip(880);}}else{miss++;C.groan();shake=0.5;flash=0.6;if(target!==null){const o=room1.o[target];C.splat(0.6);}}
 }
 okB.onclick=()=>answer(-2);
 function hitObj(mx,my){let bi=-1,bd=28;room1.o.forEach((o,i)=>{if(o.gone){if(i!==target)return;}const d=Math.hypot(o.x-mx,(o.y-(o.k==='puerta'?12:o.k==='lampara'?8:0))-my);if(d<bd){bd=d;bi=i;}});return bi;}

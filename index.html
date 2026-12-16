@@ -48,6 +48,9 @@ footer{padding:20px max(16px,calc(50% - 620px)) 30px;font-size:14px;opacity:.75}
 .pbar button:focus-visible{outline:3px solid var(--acc)}
 .pbar h1{margin:0 auto 0 4px;font:24px/1 'Lilita One',system-ui;text-shadow:0 2px 0 var(--sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #frame{flex:1;width:100%;border:0;background:#000}
+#player.max .pbar,#player.max .more{display:none}
+#fsx{display:none;position:absolute;top:50%;left:0;transform:translateY(-50%);border-radius:0 14px 14px 0!important;z-index:3;font:800 13px Nunito,system-ui;min-height:34px;padding:10px 10px 10px 8px;border-radius:999px;border:0;background:rgba(13,6,8,.6);color:#fff;cursor:pointer;opacity:.75}
+#player.max #fsx{display:block}#fsx:hover,#fsx:focus-visible{opacity:1}
 .more{display:flex;gap:10px;overflow-x:auto;padding:8px 10px;background:var(--bg2);scroll-snap-type:x mandatory}
 .more a{flex:none;width:150px;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;font:800 13px Nunito,system-ui}
 .more img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.more span{display:block;padding:4px 8px}
@@ -72,6 +75,7 @@ footer{padding:20px max(16px,calc(50% - 620px)) 30px;font-size:14px;opacity:.75}
   <div class="pbar"><button id="back" aria-label="Volver al inicio">← Inicio</button><h1 id="ptitle"></h1><button id="restart" aria-label="Reiniciar juego">↻</button><button id="fs" aria-label="Pantalla completa">⛶</button></div>
   <iframe id="frame" title="Juego" allow="fullscreen; autoplay" allowfullscreen></iframe>
   <div class="more" id="more"></div>
+  <button id="fsx" aria-label="Salir de pantalla completa" title="Salir de pantalla completa">✕</button>
 </div>
 <script>
 {
@@ -98,12 +102,17 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('q').addEventListener('input',renderGrid);
 function route(){const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id);const pl=$('player');
   if(g){$('ptitle').textContent=g.name;if($('frame').dataset.id!==g.id){$('frame').src=g.file;$('frame').dataset.id=g.id;}$('more').innerHTML=GAMES.filter(x=>x!==g).map(x=>`<a href="#${x.id}"><img src="${x.img}" alt=""><span>${esc(x.name)}</span></a>`).join('');pl.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{try{$('frame').focus();}catch(e){}},100);}
-  else{pl.classList.remove('on');$('frame').src='about:blank';$('frame').dataset.id='';document.body.style.overflow='';recs();}}
+  else{pl.classList.remove('on','max');$('frame').src='about:blank';$('frame').dataset.id='';document.body.style.overflow='';recs();}}
 addEventListener('hashchange',route);
 $('back').onclick=()=>{location.hash='';};
 $('restart').onclick=()=>{const f=$('frame');f.src=f.src;};
-$('fs').onclick=()=>{const el=$('frame');try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{});}catch(e){}};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('player').classList.contains('on')&&!document.fullscreenElement)location.hash='';});
+const pmax=on=>{$('player').classList.toggle('max',on);};
+$('fs').onclick=()=>{const el=$('player'),req=el.requestFullscreen||el.webkitRequestFullscreen;pmax(true);
+  if(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){try{const r=req.call(el);if(r&&r.catch)r.catch(()=>{});}catch(e){}}};
+$('fsx').onclick=()=>{pmax(false);const ex=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&ex)ex.call(document);};
+const fsch=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))pmax(false);};
+document.addEventListener('fullscreenchange',fsch);document.addEventListener('webkitfullscreenchange',fsch);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('player').classList.contains('max')&&!document.fullscreenElement){pmax(false);return;}if(e.key==='Escape'&&$('player').classList.contains('on')&&!document.fullscreenElement)location.hash='';});
 renderChips();renderGrid();recs();route();
 }
 document.getElementById('ab').onclick=e=>{e.preventDefault();document.getElementById('acerca').showModal();};

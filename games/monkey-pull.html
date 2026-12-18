@@ -465,7 +465,7 @@ function updJoint(j,dt){
   const ex=d-j.L-j.slack;
   if(ex>0)j.L+=ex*0.03;
   else if(j.state===0&&j.L>j.L0+(j.dmg||0))j.L+=(j.L0+(j.dmg||0)-j.L)*0.02;
-  if(j.state===0&&j.L>j.tear){j.state=1;j.soft.forEach(x=>x.dead=true);S=S.filter(x=>!x.dead);for(let i=0;i<5;i++)spawnStrand(j);for(let i=0;i<3;i++)spawnStrand(j,true);if(j.A.kind==='guts')for(let i=0;i<3;i++)spawnGut(j);ripS(0.8);}
+  if(j.state===0&&j.L>j.tear){j.state=1;j.soft.forEach(x=>x.dead=true);S=S.filter(x=>!x.dead);for(let i=0;i<5;i++)spawnStrand(j);for(let i=0;i<3;i++)spawnStrand(j,true);if(j.A.kind==='guts')for(let i=0;i<3;i++)spawnGut(j);if(j.A.part.type==='head')spawnSpineLink(j);ripS(0.8);}
   if(j.state===1){
     j.m.painT=0.6;if(Math.random()<0.006)for(const e of [j.A,j.B])addTrail(e,s);
     const prog=(j.L-j.tear)/(j.brk-j.tear),want=PH().n0+Math.floor(prog*PH().n1);
@@ -504,7 +504,7 @@ function breakJoint(j){
   j.A.bleed=3.5;j.B.bleed=3.5;j.A.brkT=j.B.brkT=simT;
   for(const e of [j.A,j.B])for(const sd of [Math.random()<0.5?-1:1])if(Math.random()<0.75){const st={m:j.m,j,kind:'flap',a:{p:e.p,o:e.o,al:-1*s,sd:sd*e.hw*rand(0.6,0.95)},b:null,t0:4*s,pts:[],age:0,life:1e9,drip:1e9,rest:rand(3.5,5.5)*s,minRest:4*s,L0:15*s,beads:[],thick:4*s,w:e.hw*rand(0.3,0.45)};
     const A=anc(st.a);for(let i=0;i<4;i++){const x=A.x+A.nx*i*3*s,y=A.y+A.ny*i*3*s;st.pts.push({x,y,px:x,py:y});}ST.push(st);}
-j.B.spurt=CHEESE?(j.A.part.type==='head'?10:7):(j.A.part.type==='head'?16:12);if(!CHEESE)j.A.spurt=5;if(j.A.part.type==='head')spawnSpine(j);wallSpatter(mx,my,s,j.A.part.type==='head'||j.A.kind==='guts'?26:14);if(Math.random()<0.55||j.A.part.type==='head')lensSplat(1+(Math.random()*3|0),mx,my);if(j.A.part.type==='head'&&Math.random()<0.7)knockTooth(j.m,mx,my);spawnGibs(mx,my,s,CHEESE?7:12);spawnGibs(mx,my,s,CHEESE?3:5,true);if(j.A.kind==='guts')spawnGibs(mx,my,s,6,false,true);crack(1);for(let i=0;i<3;i++){addTrail(j.A,s);addTrail(j.B,s);}
+j.B.spurt=CHEESE?(j.A.part.type==='head'?10:7):(j.A.part.type==='head'?16:12);if(!CHEESE)j.A.spurt=5;if(j.A.part.type==='head'){const ls=j.spineSt;if(ls&&!ls.dead&&ST.includes(ls)){ls.b=null;ls.grow=0;ls.life=1e9;crack(1);}else spawnSpine(j);}wallSpatter(mx,my,s,j.A.part.type==='head'||j.A.kind==='guts'?26:14);if(Math.random()<0.55||j.A.part.type==='head')lensSplat(1+(Math.random()*3|0),mx,my);if(j.A.part.type==='head'&&Math.random()<0.7)knockTooth(j.m,mx,my);spawnGibs(mx,my,s,CHEESE?7:12);spawnGibs(mx,my,s,CHEESE?3:5,true);if(j.A.kind==='guts')spawnGibs(mx,my,s,6,false,true);crack(1);for(let i=0;i<3;i++){addTrail(j.A,s);addTrail(j.B,s);}
   for(const e of [j.A,j.B])for(let i=0;i<6;i++){const f=anc({p:e.p,o:e.o,al:-rand(0.1,1.3)*e.hw,sd:rand(-1,1)*e.hw});addStain(e.p,f.x,f.y,rand(2,5)*s);}
 }
 const ST_MAX=170;
@@ -572,7 +572,8 @@ function spawnGut(j){
   st.limit=tot*1.9;ST.push(st);
 }
 function updGut(st,dt){
-  st.age+=dt;const s=st.m.s,pts=st.pts,n=pts.length,A=anc(st.a),B=st.b?anc(st.b):null,g=2300*s*dt*dt,r=st.t0*0.5;
+  st.age+=dt;if(st.grow&&st.b){const A0=anc(st.a),B0=anc(st.b),P0=st.pts;if(hyp(B0.x-A0.x,B0.y-A0.y)>st.rest*(P0.length-1)*0.85&&P0.length<st.maxN){P0.splice(P0.length-1,0,{x:B0.x,y:B0.y,px:B0.x,py:B0.y});if(Math.random()<0.35)crack(0.25);}}
+  const s=st.m.s,pts=st.pts,n=pts.length,A=anc(st.a),B=st.b?anc(st.b):null,g=2300*s*dt*dt,r=st.t0*0.5;
   for(let i=1;i<n;i++){if(B&&i===n-1)continue;const p=pts[i],vx=(p.x-p.px)*0.99,vy=(p.y-p.py)*0.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g;}
   for(let it=0;it<8;it++){
     pts[0].x=A.x;pts[0].y=A.y;if(B){pts[n-1].x=B.x;pts[n-1].y=B.y;}
@@ -596,11 +597,13 @@ function drawEyeS(st){
   ctx.beginPath();ctx.arc(4*s,0,4.3*s,0,7);ctx.fillStyle='#4a2e1a';ctx.fill();ctx.beginPath();ctx.arc(4.8*s,0,2.2*s,0,7);ctx.fillStyle='#0d0705';ctx.fill();
   ctx.beginPath();ctx.arc(3.4*s,-1.6*s,1.1*s,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
 }
+function spawnSpineLink(j){if(j.spineSt&&!j.spineSt.dead)return;const s=j.m.s,st={m:j.m,j,kind:'vert',link:1,grow:1,maxN:30,a:{p:j.A.p,o:j.A.o,al:-2*s,sd:0},b:{p:j.B.p,o:j.B.o,al:-2*s,sd:0},t0:9*s,pts:[],age:0,life:1e9,drip:rand(0.3,0.8),rest:7*s,minRest:7*s,L0:40*s,beads:[],thick:9*s,limit:1e9};
+  const A=anc(st.a),B=anc(st.b),n=Math.max(3,Math.ceil(hyp(B.x-A.x,B.y-A.y)/st.rest)+1);for(let i=0;i<n;i++){const t=i/(n-1),x=A.x+(B.x-A.x)*t,y=A.y+(B.y-A.y)*t;st.pts.push({x,y,px:x,py:y});}ST.push(st);j.spineSt=st;crack(0.5);}
 function spawnSpine(j){const s=j.m.s,n=8,st={m:j.m,j,kind:'vert',a:{p:j.A.p,o:j.A.o,al:-2*s,sd:0},b:null,t0:9*s,pts:[],age:0,life:1e9,drip:rand(0.3,0.8),rest:7.5*s,minRest:7.5*s,L0:52*s,beads:[],thick:9*s};
   const A=anc(st.a);for(let i=0;i<n;i++){const x=A.x+A.nx*i*7*s,y=A.y+A.ny*i*7*s;st.pts.push({x,y,px:x-A.nx*2*s,py:y-A.ny*2*s});}ST.push(st);crack(0.8);}
 function drawVert(st){const s=st.m.s,P2=st.pts,n=P2.length;ctx.lineCap='round';
   ctx.strokeStyle='#7a0a14';ctx.lineWidth=st.t0*0.55;ctx.beginPath();ctx.moveTo(P2[0].x,P2[0].y);for(let i=1;i<n;i++)ctx.lineTo(P2[i].x,P2[i].y);ctx.stroke();
-  for(let i=1;i<n;i++){const a=P2[i-1],b=P2[i],ang=Math.atan2(b.y-a.y,b.x-a.x),k=1-i/(n+2);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ang);
+  for(let i=1;i<n;i++){const a=P2[i-1],b=P2[i],ang=Math.atan2(b.y-a.y,b.x-a.x),k=st.link?Math.max(0.6,1-i/(n*1.6)):1-i/(n+2);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ang);
     ctx.fillStyle='#f3e6cf';ctx.strokeStyle=OUT;ctx.lineWidth=1.4*s;ctx.beginPath();ctx.ellipse(0,0,3.2*s,st.t0*0.62*k,0,0,7);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(0,-st.t0*0.5*k);ctx.lineTo(-2*s,-st.t0*0.95*k);ctx.moveTo(0,st.t0*0.5*k);ctx.lineTo(-2*s,st.t0*0.95*k);ctx.lineWidth=2.2*s;ctx.strokeStyle='#e8d8bc';ctx.stroke();
     ctx.fillStyle='rgba(180,20,35,.75)';ctx.fillRect(-4.5*s,-st.t0*0.3*k,2*s,st.t0*0.6*k);ctx.restore();}

@@ -69,7 +69,7 @@ canvas.drag{cursor:grabbing}
 <div id="tools"></div>
 <div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Las monedas se ganan completando los <b>retos</b> (abajo a la izquierda, de 🪙30 a 🪙100). Si un reto no te gusta, tócalo para cambiarlo.</div></div></div>
 <button id="chal" class="btn" aria-live="polite"></button>
-<div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta hacerla carne molida • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • 🪤 Trampa: ponla en el suelo y se cierra de golpe cuando el mono la pisa (tócala para abrirla) • Vórtice: mantén pulsado • G: gravedad</div>
+<div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta reventarla • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • 🪤 Trampa: ponla en el suelo y se cierra de golpe cuando el mono la pisa (tócala para abrirla) • Vórtice: mantén pulsado • G: gravedad</div>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -1427,7 +1427,7 @@ const CHALS=[
   ['Abre el cráneo de un mono',()=>M.some(m=>m.capJ&&m.capJ.state===2)],
   ['Deja 5 charcos grandes de sangre',()=>PO.filter(q=>q.r>22*U).length>=5],
   ['Arranca 20 partes desde el último reinicio',()=>ripped>=20],
-  ['Haz carne molida una cabeza',()=>M.some(m=>m.H&&m.H.crushed)],
+  ['Revienta una cabeza a pisotones',()=>M.some(m=>m.crushDone)],
   ['Quema 5 partes de un mono',()=>M.some(m=>m.parts.filter(pt=>pt.burnt||pt.fire>0).length>=5)],
   ['Congela a un mono',()=>M.some(m=>m.frozen)],
   ['Dale un plátano a un mono',()=>M.some(m=>m.happy>0)],
@@ -1603,15 +1603,11 @@ function pooPile(x,s){const c=dcx;c.setTransform(DPR,0,0,DPR,0,0);const y=floorY
   c.fillStyle='rgba(255,230,190,.35)';c.beginPath();c.ellipse(x-5*s,y-7*s,4*s,2*s,-0.3,0,7);c.fill();}
 function hurt(m,v,quiet){if(!m||!M.includes(m))return;if(m.frozen&&m.frz&&v>=1){shatter(m);return;}if(RUSH.t>0){v*=2;if(!quiet&&v>1){const pt=m.parts[Math.floor(Math.random()*m.parts.length)],q=pt.pts[0],s=m.s;for(let i=0;i<Math.min(14,v*2);i++)D.push({x:q.x,y:q.y,vx:rand(-300,300)*s,vy:rand(-420,-60)*s,r:rand(1,2.6)*s});if(Math.random()<0.3)spawnGibs(q.x,q.y,s,1,Math.random()<0.5);}}m.hurt=(m.hurt||0)+v;if(!quiet){m.hurtT=1.6;if(v>=6&&Math.random()<0.35){const q=m.T.pts[0];spawnGibs(q.x,q.y,m.s*0.7,1,true);}}}
 const MEATC=['#b8323c','#c9505a','#9a2430','#d46a72','#a83040'];
-function mince(m){if(!M.includes(m))return;const s=m.s;let cx=0,cy=0,n=0;
-  for(const pt of m.parts){if(pt.crushed)continue;for(const q of pt.pts){cx+=q.x;cy+=q.y;n++;const k=pt.type==='chest'||pt.type==='belly'||pt.type==='head'?6:3;
-    for(let i=0;i<k;i++)MC.push({x:q.x+rand(-q.r,q.r)*0.6,y:q.y+rand(-q.r,q.r)*0.6,vx:(q.x-q.px)*30+rand(-170,170)*s,vy:(q.y-q.py)*30+rand(-560,-120)*s,r:rand(3.5,7.5)*s,col:MEATC[Math.floor(Math.random()*MEATC.length)],a:rand(0,6),va:rand(-10,10),j:jit(8),w:Math.random()<0.6,fat:Math.random()<0.5,s});}}
-  cx/=n||1;cy/=n||1;
-  spawnGibs(cx,cy,s,6,true);for(let i=0;i<70;i++)D.push({x:cx+rand(-30,30)*s,y:cy+rand(-30,30)*s,vx:rand(-420,420)*s,vy:rand(-600,-40)*s,r:rand(1.2,3)*s});
-  wallSpatter(cx,cy,s,50);lensSplat(4,cx,cy);addPool(cx,60*s);addPool(cx+rand(-60,60)*s,40*s);
-  squelch(1.6);grind();pop();thud(1);shake=Math.max(shake,16*U);punch(cx,cy,1.3,1);if(timeScale===1)slowT=Math.max(slowT,0.5);
-  ripped+=6;setScore(true);FX.push({k:'punch',x:cx,y:Math.max(cy,140*U),t:1.2,a:0,n:0,b:0,ko:1,nog:1,txt:'¡CARNE MOLIDA!'});if(RUSH.t>0){RUSH.kills++;RUSH.t=Math.min(RUSH.t+4,20);setTimeout(()=>{if(M.length<4)spawn();},600);}
-  removeMonkey(m);if(MC.length>600)MC.splice(0,MC.length-600);}
+function mince(m){if(!M.includes(m)||m.minced)return;m.minced=1;const s=m.s,q=m.T.pts[0];let n=0;
+  for(const j of m.joints){if(j===m.capJ||j===m.brainJ||j.state===2)continue;breakJoint(j);n++;}
+  for(let i=0;i<50;i++)D.push({x:q.x+rand(-30,30)*s,y:q.y+rand(-30,30)*s,vx:rand(-420,420)*s,vy:rand(-600,-40)*s,r:rand(1.2,3)*s});
+  wallSpatter(q.x,q.y,s,30);addPool(q.x,50*s);shake=Math.max(shake,14*U);punch(q.x,q.y,1.25,0.9);
+  if(n)FX.push({k:'punch',x:q.x,y:Math.max(q.y-60*U,140*U),t:1.2,a:0,n:0,b:0,ko:1,nog:1,txt:'¡DESPEDAZADO!'});if(RUSH.t>0){RUSH.kills++;RUSH.t=Math.min(RUSH.t+4,20);setTimeout(()=>{if(M.includes(m))removeMonkey(m);if(M.length<4)spawn();},2500);}}
 function drawMeat(c,b,u){c.save();c.translate(b.x,b.y);c.rotate(b.a);const r=b.r;c.fillStyle=b.col;c.strokeStyle='rgba(80,8,16,.85)';c.lineWidth=1.1*u;c.beginPath();
   for(let i=0;i<8;i++){const an=i/8*6.283,rr=r*(0.7+b.j[i]*0.5);c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*0.85);}c.closePath();c.fill();c.stroke();
   if(b.w){c.strokeStyle='rgba(240,150,155,.85)';c.lineWidth=r*0.32;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();c.moveTo(-r*0.5,(i-0.5)*r*0.5);c.quadraticCurveTo(0,(i-0.5)*r*0.5+(b.j[i]-0.5)*r,r*0.5,(i-0.5)*r*0.4);c.stroke();}}
@@ -1744,7 +1740,7 @@ function crushHead(m,n){if(RUSH.t>0)n*=2;const H=m.H,s=m.s,[ch,cr]=H.pts,cx=(ch.
   if(c>=5&&Math.random()<0.5)spawnGibs(cx,cy,s*0.7,1,true);
   if(c>=6)lensSplat(1,cx,cy);
   if(!m.dead){m.painT=1;m.spasm=0.4;if(c<5)hoo();}if(c>=6&&!m.dead)onDeath(m);
-  if(m.crush>=CRUSHMAX)headMince(m);}
+  if(m.crush>=CRUSHMAX&&!m.crushDone){m.crushDone=1;const hj=m.joints[0];if(hj&&hj.state<2)breakJoint(hj);FX.push({k:'punch',x:cx,y:Math.max(cy-40*U,150*U),t:1.2,a:0,n:0,b:0,ko:1,nog:1,txt:'¡CABEZA REVENTADA!'});}}
 function meatBurst(x,y,s,n,vy){for(let i=0;i<n;i++)MC.push({x:x+rand(-25,25)*s,y:y+rand(-20,20)*s,vx:rand(-260,260)*s,vy:(vy||rand(-520,-120))*s,r:rand(3,6.5)*s,col:MEATC[Math.floor(Math.random()*MEATC.length)],a:rand(0,6),va:rand(-10,10),j:jit(8),w:Math.random()<0.6,fat:Math.random()<0.5,s});if(MC.length>600)MC.splice(0,MC.length-600);}
 function headMince(m){if(m.H.crushed)return;if(RUSH.t>0){RUSH.kills++;RUSH.t=Math.min(RUSH.t+3,20);}const H=m.H,s=m.s,[ch,cr]=H.pts,cx=(ch.x+cr.x)/2,cy=(ch.y+cr.y)/2;
   const hj=m.joints[0];if(hj&&hj.state<2)breakJoint(hj);

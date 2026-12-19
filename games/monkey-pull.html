@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Monkey Pull</title>
-<meta name="claude:search" content="A cartoon 2D physics toy where you tap to punch with a boxing glove (combos hit harder), or grab a legless monkey's head, body and arms with the mouse or your fingers and pull them apart. Torn joints stretch into glossy red viscous strings, like a cheese pull, that bead up, stick to the ground and snap. Skin stretches and rips, tendons snap, every piece comes off (head, skull cap exposing a brain you can stab or pull out, a tool bar with knife, saw, hammer, ice pick and bombs, a meat hook to hang parts on, joke modes that turn the blood and guts into cheese, slime, chocolate, honey or rainbow candy, each with its own physics (stretchy cheese, bouncy slime, chocolate that hardens, slow honey, floaty rainbow), a flamethrower that chars the fur and sets parts on fire, a nail gun that fixes parts in place until you rip them free, a water hose that puts out fires and washes the blood away, a spring trap that snaps shut on whatever steps on it, a boomerang that loops out and back slicing off limbs it passes through, a soap-bubble wand that traps a monkey or a loose part in a floating iridescent bubble until it pops and drops them, a saved best score, random challenges with a completed counter, a slow-motion camera punch-in when a head or the torso comes off, four scenes (jungle, snowy mountains with slippery ice, a tiled lab, a sandy beach that soaks up blood and whose waves wash parts along the shore), monkey skins (snow, gorilla, golden, zombie, panda, demon horns, alien antennae, robot, pirate, ninja, party hat), extra fluid modes (glowing lava that chars the fur and cools to rock, slippery black oil, bouncy mercury, blue ink), blood that splats on the screen and spatters the backdrop, knocked-out teeth, a spine dangling from a ripped-off head, hammer cracks in the skull, flies that gather on a dead monkey, ears, arms, elbows, hands, waist), a knife tool slashes limbs off and opens bleeding gashes, the body can be split at the waist with intestines spilling out, stumps show flesh, bone, ribs and organs, chunks fly, eyes pop out on a stalk, skin flaps dangle, hits leave bruises, blood spurts, drips down the fur and pools that spread and dry on the grass. Ragdoll physics in a sunny jungle. A ragdoll sandbox game.">
+<meta name="claude:search" content="A cartoon 2D physics toy where you tap to punch with a boxing glove (combos hit harder), or grab a legless monkey's head, body and arms with the mouse or your fingers and pull them apart. Torn joints stretch into glossy red viscous strings, like a cheese pull, that bead up, stick to the ground and snap. Skin stretches and rips, tendons snap, every piece comes off (head, skull cap exposing a brain you can stab or pull out, a tool bar with knife, saw, hammer, ice pick and bombs, a meat hook to hang parts on, joke modes that turn the blood and guts into cheese, slime, chocolate, honey or rainbow candy, each with its own physics (stretchy cheese, bouncy slime, chocolate that hardens, slow honey, floaty rainbow), a flamethrower that chars the fur and sets parts on fire, a nail gun that fixes parts in place until you rip them free, a water hose that puts out fires and washes the blood away, a spring trap that snaps shut on whatever steps on it, a boomerang that loops out and back slicing off limbs it passes through, a cute cactus you plant on the ground that pricks any monkey thrown onto it and leaves spines stuck in its fur, a soap-bubble wand that traps a monkey or a loose part in a floating iridescent bubble until it pops and drops them, a saved best score, random challenges with a completed counter, a slow-motion camera punch-in when a head or the torso comes off, four scenes (jungle, snowy mountains with slippery ice, a tiled lab, a sandy beach that soaks up blood and whose waves wash parts along the shore), monkey skins (snow, gorilla, golden, zombie, panda, demon horns, alien antennae, robot, pirate, ninja, party hat), extra fluid modes (glowing lava that chars the fur and cools to rock, slippery black oil, bouncy mercury, blue ink), blood that splats on the screen and spatters the backdrop, knocked-out teeth, a spine dangling from a ripped-off head, hammer cracks in the skull, flies that gather on a dead monkey, ears, arms, elbows, hands, waist), a knife tool slashes limbs off and opens bleeding gashes, the body can be split at the waist with intestines spilling out, stumps show flesh, bone, ribs and organs, chunks fly, eyes pop out on a stalk, skin flaps dangle, hits leave bruises, blood spurts, drips down the fur and pools that spread and dry on the grass. Ragdoll physics in a sunny jungle. A ragdoll sandbox game.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f4;font-family:"Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -69,7 +69,7 @@ canvas.drag{cursor:grabbing}
 <div id="tools"></div>
 <div id="shop" role="dialog" aria-modal="true" aria-label="Tienda"><div class="box"><header><h2>🛒 Tienda</h2><div id="shopCoins" style="font-weight:900;font-size:18px;color:#2a1a10">🪙 0</div><button class="btn" id="shopX" aria-label="Cerrar">✕</button></header><div class="tabs" id="shopTabs"></div><div class="list" id="shopList"></div><div class="foot">Las monedas se ganan completando los <b>retos</b> (abajo a la izquierda, de 🪙30 a 🪙100). Si un reto no te gusta, tócalo para cambiarlo.</div></div></div>
 <button id="chal" class="btn" aria-live="polite"></button>
-<div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta reventarla • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • 🪤 Trampa: ponla en el suelo y se cierra de golpe cuando el mono la pisa (tócala para abrirla) • 🪃 Bumerán: toca para lanzarlo, va y vuelve cortando lo que encuentra • Vórtice: mantén pulsado • G: gravedad</div>
+<div id="hint">Elige una herramienta abajo • Mano: arrastra para tirar, doble toque para fijar • 🥊 Puño: toca para golpear • 🏏 Bate: desliza • 🦶 Pisotón: pisa la cabeza hasta reventarla • Cohete y Globo: toca al mono • Rayo, 💩 Caca, ✈ Avión y ☄ Meteorito: toca • ❄ Congela y luego rómpelo de un golpe • 🍌 Dale de comer • 🐝 Suelta abejas • 🫧 Burbuja: toca al mono para que flote y otra vez para reventarla • 🪤 Trampa: ponla en el suelo y se cierra de golpe cuando el mono la pisa (tócala para abrirla) • 🪃 Bumerán: toca para lanzarlo, va y vuelve cortando lo que encuentra • 🌵 Cactus: toca el suelo para plantarlo y lanza al mono encima (tócalo otra vez para quitarlo) • Vórtice: mantén pulsado • G: gravedad</div>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -79,7 +79,7 @@ const vig=document.createElement('canvas'),vgx=vig.getContext('2d');
 const scoreEl=document.getElementById('score'),hint=document.getElementById('hint');
 var ECO={c:100,own:new Set(['t:hand','t:punch','t:knife','s:0','m:blood','e:0']),r:0};
 try{const c=localStorage.getItem('monkeyPullCoins');if(c!==null)ECO.c=Math.max(0,+c||0);JSON.parse(localStorage.getItem('monkeyPullOwn')||'[]').forEach(k=>ECO.own.add(k));}catch(e){}
-var TPRICE={bat:40,crush:60,saw:90,hammer:70,pick:70,nail:60,fire:120,water:50,bomb:150,rocket:150,balloon:40,zap:130,vortex:220,nuke:600,poo:30,plane:350,meteor:450,freeze:110,banana:50,bees:160,bubble:90,trap:80,axe:110,arrow:70,shuriken:60,cannon:200,anvil:120,piano:250,acid:140,boomerang:120,sword:130,croc:300,harpoon:150,rocks:180,magnet:120,drill:160};
+var TPRICE={bat:40,crush:60,saw:90,hammer:70,pick:70,nail:60,fire:120,water:50,bomb:150,rocket:150,balloon:40,zap:130,vortex:220,nuke:600,poo:30,plane:350,meteor:450,freeze:110,banana:50,bees:160,bubble:90,trap:80,axe:110,arrow:70,shuriken:60,cannon:200,anvil:120,piano:250,acid:140,boomerang:120,sword:130,croc:300,harpoon:150,rocks:180,magnet:120,drill:160,cactus:90};
 function price(k){const i=k.indexOf(':'),t=k.slice(0,i),v=k.slice(i+1);if(t==='t')return TPRICE[v]||100;if(t==='s')return Math.min(300,40+(+v)*4);if(t==='m')return 60+Math.max(0,MODES.indexOf(v))*8;return 150;}
 try{ECO.all=+localStorage.getItem('monkeyPullAll')||0;}catch(e){}
 function owns(k){return !!ECO.all||ECO.own.has(k);}
@@ -482,7 +482,7 @@ function step(dt){
   for(const j of J)if(j.state<2)updJoint(j,dt);
   for(let i=0;i<ST.length;i++)updStrand(ST[i],dt);
   ST=ST.filter(s=>!s.dead);
-  bleed(dt);deathFx(dt);loboFx(dt);updBombs(dt);updRockets(dt);updBalloons(dt);updVortex(dt);updNuke(dt);updPoo(dt);updMince(dt);updPlanes(dt);updRush(dt);updMeteors(dt);updConfetti(dt);updIce(dt);updBananas(dt);updBees(dt);updHearts(dt);updBubbles(dt);updTraps(dt);updPJ(dt);updHeavy(dt);updAcid(dt);updBoomerangs(dt);updSW(dt);updCroc(dt);updHarp(dt);updRocks(dt);updMag(dt);updDrill(dt);for(const p of P)if(p.hooked){if(!p.pin||p.part.crushed){p.hooked=false;continue;}const h=hookPos();p.pin.x=h.x;p.pin.y=h.y;}updDrops(dt);updGibs(dt);updTrails(dt);updPools(dt);
+  bleed(dt);deathFx(dt);loboFx(dt);updBombs(dt);updRockets(dt);updBalloons(dt);updVortex(dt);updNuke(dt);updPoo(dt);updMince(dt);updPlanes(dt);updRush(dt);updMeteors(dt);updConfetti(dt);updIce(dt);updBananas(dt);updBees(dt);updHearts(dt);updBubbles(dt);updTraps(dt);updPJ(dt);updHeavy(dt);updAcid(dt);updBoomerangs(dt);updSW(dt);updCroc(dt);updHarp(dt);updRocks(dt);updMag(dt);updDrill(dt);updCactus(dt);for(const p of P)if(p.hooked){if(!p.pin||p.part.crushed){p.hooked=false;continue;}const h=hookPos();p.pin.x=h.x;p.pin.y=h.y;}updDrops(dt);updGibs(dt);updTrails(dt);updPools(dt);
 }
 
 /* ---------- tearing ---------- */
@@ -1329,13 +1329,13 @@ function render(){
   ctx.save();if(shake>0.3)ctx.translate(rand(-1,1)*shake,rand(-1,1)*shake);
   ctx.drawImage(decal,0,0,W,H);
   drawPools();drawBeads();drawGlue();drawPoolFx();drawGibs();
-  for(const m of M)drawShadow(m);
+  for(const m of M)drawShadow(m);drawCactus();
   const soft=k=>k==='goo'||k==='fiber'||!k;
   for(const j of J)if(j.state===1)drawMembrane(j);
   for(const st of ST)if(soft(st.kind))drawStrand(st);
   for(const m of M)drawMonkey(m);
   drawTraps();
-  drawBumps();drawFrozen();drawBubbles();
+  drawBumps();drawSpines();drawFrozen();drawBubbles();
   drawFlies();
   for(const st of ST)if(!soft(st.kind))drawStrand(st);
   for(const j of J)if(j.state===1)drawSleeve(j);
@@ -1489,9 +1489,10 @@ const CHALS=[
   ['Mata 3 monos en un Red Rush',()=>RUSH.t>0&&RUSH.kills>=3],
   ['Lanza la bomba nuclear',()=>chal.flag.nuke],
   ['Atrapa una mano en una trampa',()=>TR.some(t=>t.p&&t.p.part.type==='hand')],
-  ['Corta 2 partes con un solo bumerán',()=>chal.flag.boom2]];
-const CHREQ={4:['fire'],5:['nail'],8:['bomb'],9:['water','fire'],11:['pick'],12:['bubble'],20:['crush'],21:['fire'],22:['freeze'],23:['banana'],24:['zap'],25:['poo'],26:['balloon'],27:['crush'],28:['nuke'],29:['trap'],30:['boomerang']};const chalOK=i=>(CHREQ[i]||[]).every(t=>owns('t:'+t));
-const CHPAY=[40,50,60,60,50,50,40,40,70,50,60,70,60, 40,50,40,30,50,30,80,60,60,50,40,50,40,50,90,100,60,70];const chalPay=i=>CHPAY[i]||50;
+  ['Corta 2 partes con un solo bumerán',()=>chal.flag.boom2],
+  ['Pincha a un mono 10 veces en el cactus',()=>M.some(m=>(m.pricks||0)>=10)]];
+const CHREQ={4:['fire'],5:['nail'],8:['bomb'],9:['water','fire'],11:['pick'],12:['bubble'],20:['crush'],21:['fire'],22:['freeze'],23:['banana'],24:['zap'],25:['poo'],26:['balloon'],27:['crush'],28:['nuke'],29:['trap'],30:['boomerang'],31:['cactus']};const chalOK=i=>(CHREQ[i]||[]).every(t=>owns('t:'+t));
+const CHPAY=[40,50,60,60,50,50,40,40,70,50,60,70,60, 40,50,40,30,50,30,80,60,60,50,40,50,40,50,90,100,60,70,50];const chalPay=i=>CHPAY[i]||50;
 const chalEl=document.getElementById('chal');
 const chal={i:-1,done:0,flag:{},t:0,doneT:0};
 try{chal.done=+localStorage.getItem('monkeyPullChal')||0;}catch(e){}
@@ -1655,12 +1656,12 @@ function pooPile(x,s){const c=dcx;c.setTransform(DPR,0,0,DPR,0,0);const y=floorY
   c.beginPath();c.moveTo(x-3*s,y-20*s);c.quadraticCurveTo(x+2*s,y-25*s,x+1*s,y-19*s);c.fillStyle='#6b3f16';c.fill();c.stroke();
   c.fillStyle='rgba(255,230,190,.35)';c.beginPath();c.ellipse(x-5*s,y-7*s,4*s,2*s,-0.3,0,7);c.fill();}
 function hurt(m,v,quiet){if(!m||!M.includes(m))return;if(m.frozen&&m.frz&&v>=1){shatter(m);return;}if(RUSH.t>0){v*=2;if(!quiet&&v>1){const pt=m.parts[Math.floor(Math.random()*m.parts.length)],q=pt.pts[0],s=m.s;for(let i=0;i<Math.min(14,v*2);i++)D.push({x:q.x,y:q.y,vx:rand(-300,300)*s,vy:rand(-420,-60)*s,r:rand(1,2.6)*s});if(Math.random()<0.3)spawnGibs(q.x,q.y,s,1,Math.random()<0.5);}}m.hurt=(m.hurt||0)+v;if(!quiet){m.hurtT=1.6;if(v>=6&&Math.random()<0.35){const q=m.T.pts[0];spawnGibs(q.x,q.y,m.s*0.7,1,true);}}}
-const MEATC=['#b8323c','#c9505a','#9a2430','#d46a72','#a83040'];
+let resetGen=0;const MEATC=['#b8323c','#c9505a','#9a2430','#d46a72','#a83040'];
 function mince(m){if(!M.includes(m)||m.minced)return;m.minced=1;const s=m.s,q=m.T.pts[0];let n=0;
   for(const j of m.joints){if(j===m.capJ||j===m.brainJ||j.state===2)continue;breakJoint(j);n++;}
   for(let i=0;i<50;i++)D.push({x:q.x+rand(-30,30)*s,y:q.y+rand(-30,30)*s,vx:rand(-420,420)*s,vy:rand(-600,-40)*s,r:rand(1.2,3)*s});
   wallSpatter(q.x,q.y,s,30);addPool(q.x,50*s);shake=Math.max(shake,14*U);punch(q.x,q.y,1.25,0.9);
-  if(n)FX.push({k:'punch',x:q.x,y:Math.max(q.y-60*U,140*U),t:1.2,a:0,n:0,b:0,ko:1,nog:1,txt:'¡DESPEDAZADO!'});if(RUSH.t>0){RUSH.kills++;RUSH.t=Math.min(RUSH.t+4,20);setTimeout(()=>{if(M.includes(m))removeMonkey(m);if(M.length<4)spawn();},2500);}}
+  if(n)FX.push({k:'punch',x:q.x,y:Math.max(q.y-60*U,140*U),t:1.2,a:0,n:0,b:0,ko:1,nog:1,txt:'¡DESPEDAZADO!'});if(RUSH.t>0){RUSH.kills++;RUSH.t=Math.min(RUSH.t+4,20);const gen=resetGen;setTimeout(()=>{if(gen!==resetGen)return;if(M.includes(m))removeMonkey(m);if(M.length<3)spawn();},2500);}}
 function drawMeat(c,b,u){c.save();c.translate(b.x,b.y);c.rotate(b.a);const r=b.r;c.fillStyle=b.col;c.strokeStyle='rgba(80,8,16,.85)';c.lineWidth=1.1*u;c.beginPath();
   for(let i=0;i<8;i++){const an=i/8*6.283,rr=r*(0.7+b.j[i]*0.5);c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*0.85);}c.closePath();c.fill();c.stroke();
   if(b.w){c.strokeStyle='rgba(240,150,155,.85)';c.lineWidth=r*0.32;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();c.moveTo(-r*0.5,(i-0.5)*r*0.5);c.quadraticCurveTo(0,(i-0.5)*r*0.5+(b.j[i]-0.5)*r,r*0.5,(i-0.5)*r*0.4);c.stroke();}}
@@ -2299,6 +2300,52 @@ function drawBoomerangs(){const u=U*1.5;for(const b of BOOMS){
   if(b.trail.length>1){ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=5*u;ctx.beginPath();b.trail.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
   ctx.fillStyle='rgba(217,144,63,.22)';for(let i=0;i<b.trail.length-1;i++){const q=b.trail[i];drawBoomerangAt(q.x,q.y,q.r,u,null,1);}
   drawBoomerangAt(b.x,b.y,b.rot,u,b,0);}}
+/* ---------- cactus ---------- */
+let CACT=[],lastAy=0;
+function cactSegs(c){const g=Math.min(1,c.t/0.3),h=c.h*g,x=c.x,b=floorY,w=c.w,S=[[x,b,x,b-h+w,w]];if(g>=1){const y1=b-h*0.42,y2=b-h*0.6;S.push([x,y1,x-c.al,y1,c.aw],[x-c.al,y1,x-c.al,y1-c.ah,c.aw],[x,y2,x+c.ar,y2,c.aw],[x+c.ar,y2,x+c.ar,y2-c.ah*0.85,c.aw]);}return S;}
+function poofCactus(c){for(let i=0;i<14;i++)D.push({x:c.x+rand(-c.w,c.w),y:floorY-rand(0,c.h),vx:rand(-160,160)*U,vy:rand(-260,-40)*U,r:rand(1.5,3)*U,col:i%3?'#4caf50':'#fff3c4'});snapS();}
+function plantCactus(x,y){for(const c of CACT)if(Math.abs(c.x-x)<Math.max(c.al,c.ar)+16*U&&y>floorY-c.h-30*U){c.gone=1;poofCactus(c);CACT=CACT.filter(o=>!o.gone);return;}
+  if(CACT.length>=3){poofCactus(CACT[0]);CACT.shift();}
+  const c={x:clamp(x,60*U,W-60*U),h:rand(170,200)*U,w:28*U,aw:15*U,al:rand(46,54)*U,ar:rand(42,48)*U,ah:rand(40,48)*U,t:0,wob:0,smug:0,blood:[]};CACT.push(c);blorp();thud(0.4);
+  for(let i=0;i<10;i++)D.push({x:c.x+rand(-20,20)*U,y:floorY-2*U,vx:rand(-120,120)*U,vy:rand(-220,-60)*U,r:rand(1.5,3)*U,col:'#8a5a2e'});}
+function prick(q,x,y,nx,ny,c,imp){const m=q.m,s=m.s,pt=q.part,hard=imp>1.1*s;
+  m.pricks=(m.pricks||0)+1;hurt(m,hard?1.4:0.3,!hard);c.wob=Math.min(1,c.wob+(hard?0.6:0.15));c.smug=1.4;
+  const a=frameAng(q),cs=Math.cos(-a),sn=Math.sin(-a);m.spines=m.spines||[];
+  for(let i=0;i<(hard?3:1);i++){const ox=x-q.x+rand(-5,5)*s,oy=y-q.y+rand(-5,5)*s,ang=Math.atan2(-ny,-nx)+rand(-0.55,0.55);m.spines.push({p:q,lx:ox*cs-oy*sn,ly:ox*sn+oy*cs,la:ang-a,len:rand(7,11)*s});}
+  while(m.spines.length>60)m.spines.shift();
+  for(let i=0;i<(hard?6:2);i++)D.push({x,y,vx:(nx*rand(40,180)+rand(-60,60))*s,vy:(ny*rand(40,180)-rand(20,120))*s,r:rand(1,2)*s});
+  if(c.blood.length<12&&Math.random()<(hard?0.8:0.2))c.blood.push([x-c.x,y-floorY,rand(0.7,1.3)]);
+  if(!hard)return;addStain(q,x,y,rand(2,4)*s);if(Math.random()<0.2)gash(pt,x,y,Math.atan2(ny,nx)+1.57,0.5);snapS();squelch(0.4);
+  if(m.dead||m.ayT>simT)return;m.ayT=simT+0.6;m.painT=1;m.spasm=0.4;hoo();
+  for(const o of P)if(o.m===m&&!o.pin&&!o.part.crushed&&o.part.grp===pt.grp){o.py+=3.4*s;o.px-=nx*1.4*s;}
+  const n=performance.now();if(n-lastAy>700){lastAy=n;FX.push({k:'punch',x,y:Math.max(y-50*s,140*U),t:0.5,a:0,n:0,b:0,ko:1,nog:1,txt:'¡AY!'});}}
+function updCactus(dt){for(const c of CACT){c.t+=dt;c.wob=Math.max(0,c.wob-dt*2.5);c.smug-=dt;if(c.t<0.3)continue;const S=cactSegs(c);
+    for(const q of P){if(q.pin||q.part.crushed)continue;
+      for(const[x0,y0,x1,y1,r]of S){const dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy||1,t=clamp(((q.x-x0)*dx+(q.y-y0)*dy)/l,0,1),cx=x0+dx*t,cy=y0+dy*t,mn=q.r*0.8+r;let nx=q.x-cx,ny=q.y-cy;const nl=hyp(nx,ny);if(nl>=mn)continue;
+        if(nl<0.001){nx=q.x<c.x?-1:1;ny=0;}else{nx/=nl;ny/=nl;}
+        const vx=q.x-q.px,vy=q.y-q.py,vn=vx*nx+vy*ny;q.x=cx+nx*mn;q.y=Math.min(cy+ny*mn,floorY-q.r);
+        if(vn<0){q.px=q.x-(vx-vn*nx*1.3)*0.6;q.py=q.y-(vy-vn*ny*1.3)*0.6;}
+        const imp=-vn,cd=imp>1.1*q.m.s?0.3:1.2;if(simT-(q.prT||-9)>cd){q.prT=simT;prick(q,cx+nx*r,cy+ny*r,nx,ny,c,imp);}
+        break;}}}}
+function drawCactus(){for(const c of CACT){const g=Math.min(1,c.t/0.3),e=1-Math.pow(1-g,3),u=U,h=c.h,w=c.w,y1=-h*0.42,y2=-h*0.6,wob=Math.sin(simT*30)*c.wob*0.05;
+  ctx.save();ctx.translate(c.x,floorY);ctx.fillStyle='rgba(10,6,2,.25)';ctx.beginPath();ctx.ellipse(0,2*u,w*2.2,5*u,0,0,7);ctx.fill();
+  ctx.rotate(wob);ctx.scale(0.85+0.15*e,e);ctx.beginPath();ctx.rect(-200*u,-h-60*u,400*u,h+60*u+1*u);ctx.clip();ctx.lineJoin='round';ctx.lineCap='round';
+  const trunk=()=>{ctx.beginPath();ctx.moveTo(0,w);ctx.lineTo(0,-h+w);},armL=()=>{ctx.beginPath();ctx.moveTo(0,y1);ctx.lineTo(-c.al,y1);ctx.lineTo(-c.al,y1-c.ah);},armR=()=>{ctx.beginPath();ctx.moveTo(0,y2);ctx.lineTo(c.ar,y2);ctx.lineTo(c.ar,y2-c.ah*0.85);};
+  ctx.strokeStyle=OUT;for(const[f,r]of[[armL,c.aw],[armR,c.aw],[trunk,w]]){ctx.lineWidth=r*2+5*u;f();ctx.stroke();}
+  for(const[f,r]of[[armL,c.aw],[armR,c.aw],[trunk,w]]){ctx.strokeStyle='#4caf50';ctx.lineWidth=r*2;f();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=r*0.55;ctx.save();ctx.translate(-r*0.4,0);f();ctx.stroke();ctx.restore();}
+  ctx.strokeStyle='#2e7d32';ctx.lineWidth=2*u;ctx.beginPath();for(const sx of[-0.5,0.5]){ctx.moveTo(sx*w,-8*u);ctx.lineTo(sx*w,-h+w*1.2);}ctx.moveTo(-c.al,y1-c.ah+4*u);ctx.lineTo(-c.al,y1-4*u);ctx.moveTo(c.ar,y2-c.ah*0.85+4*u);ctx.lineTo(c.ar,y2-4*u);ctx.stroke();
+  ctx.strokeStyle='#fff3c4';ctx.lineWidth=1.5*u;ctx.beginPath();const sp=(x,y,dx,dy)=>{ctx.moveTo(x,y);ctx.lineTo(x+dx*6*u-dy*3*u,y+dy*6*u+dx*3*u);ctx.moveTo(x,y);ctx.lineTo(x+dx*6*u+dy*3*u,y+dy*6*u-dx*3*u);};
+  for(let y=-14*u;y>-h+w*0.6;y-=16*u){sp(-w,y,-1,0);sp(w,y-8*u,1,0);}sp(0,-h,0,-1);sp(-c.al-c.aw,y1-c.ah*0.4,-1,0);sp(-c.al,y1-c.ah-c.aw,0,-1);sp(c.ar+c.aw,y2-c.ah*0.35,1,0);sp(c.ar,y2-c.ah*0.85-c.aw,0,-1);ctx.stroke();
+  for(const[bx,by,k]of c.blood){ctx.fillStyle='rgba(140,6,18,.88)';ctx.beginPath();ctx.ellipse(bx,by,3.2*u*k,2.4*u*k,0,0,7);ctx.fill();ctx.fillRect(bx-0.9*u*k,by,1.8*u*k,7*u*k);ctx.beginPath();ctx.arc(bx,by+7*u*k,1.4*u*k,0,7);ctx.fill();}
+  const fy=-h*0.74;ctx.fillStyle=OUT;for(const sx of[-1,1]){ctx.beginPath();if(c.smug>0)ctx.ellipse(sx*8*u,fy,3.4*u,1.6*u,0,0,7);else ctx.arc(sx*8*u,fy,3*u,0,7);ctx.fill();}
+  if(c.smug<=0){ctx.fillStyle='#fff';for(const sx of[-1,1]){ctx.beginPath();ctx.arc(sx*8*u-1*u,fy-1.2*u,1*u,0,7);ctx.fill();}}
+  ctx.fillStyle='rgba(255,120,150,.5)';for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(sx*14*u,fy+6*u,4*u,2.4*u,0,0,7);ctx.fill();}
+  ctx.strokeStyle=OUT;ctx.lineWidth=2*u;ctx.beginPath();if(c.smug>0){ctx.moveTo(-8*u,fy+7*u);ctx.quadraticCurveTo(0,fy+15*u,9*u,fy+5*u);}else ctx.arc(0,fy+5*u,4.5*u,0.2*Math.PI,0.8*Math.PI);ctx.stroke();
+  ctx.save();ctx.translate(5*u,-h+1*u);ctx.lineWidth=1.8*u;for(let i=0;i<5;i++){const a=i/5*6.283-1.57;ctx.fillStyle='#ff6fa5';ctx.beginPath();ctx.ellipse(Math.cos(a)*6*u,Math.sin(a)*6*u,5*u,3.4*u,a,0,7);ctx.fill();ctx.stroke();}ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,0,3.4*u,0,7);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.restore();
+  ctx.fillStyle='#7a5230';ctx.strokeStyle=OUT;ctx.lineWidth=2*U;ctx.beginPath();ctx.ellipse(c.x,floorY+1*U,w*1.5*(0.6+0.4*e),5*U,0,Math.PI,Math.PI*2);ctx.fill();ctx.stroke();}}
+function drawSpines(){for(const m of M){if(!m.spines)continue;const s=m.s;ctx.lineCap='round';for(const o of m.spines){const p=o.p;if(p.part.crushed)continue;const a=frameAng(p),c=Math.cos(a),sn=Math.sin(a),x=p.x+o.lx*c-o.ly*sn,y=p.y+o.lx*sn+o.ly*c,an=o.la+a,ex=x+Math.cos(an)*o.len,ey=y+Math.sin(an)*o.len;
+  ctx.strokeStyle=OUT;ctx.lineWidth=2.8*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle='#fff3c4';ctx.lineWidth=1.3*s;ctx.stroke();ctx.fillStyle='rgba(150,8,20,.85)';ctx.beginPath();ctx.arc(x,y,1.8*s,0,7);ctx.fill();}}}
 /* ---------- física de charcos ---------- */
 const PFX={blood:{slick:0.985,clot:1,brk:70},honey:{sticky:1,brk:150},gum:{sticky:1.4,brk:240},tar:{sticky:1.2,brk:170},cheese:{sticky:0.7,brk:200},choco:{sticky:0.6,brk:110},ketchup:{sticky:0.35,brk:90,slick:0.97},mustard:{sticky:0.35,brk:90,heat:1},mud:{sticky:0.5,brk:80,sink:1},cola:{sticky:0.25,brk:70,fizz:1},
   jelly:{bouncy:0.85},slime:{bouncy:0.6,sticky:0.2,brk:130},acid:{acid:1},lava:{burn:1},mercury:{bead:1},gold:{bead:1},milk:{slick:0.99,milk:1},oil:{slick:0.995,flam:1},ink:{ink:1,slick:0.98},plasma:{shock:1},rainbow:{float:1},blue:{slick:0.985,clot:1,brk:70},green:{slick:0.985,clot:1,brk:70},water:{slick:0.993},glue:{sticky:1.8,brk:320},maple:{sticky:1.1,brk:160},syrup:{sticky:0.9,brk:140},caramel:{sticky:0.9,brk:180},pus:{sticky:0.4,brk:90},toxic:{acid:1},ecto:{float:1},glitter:{bead:1},paint:{ink:1,slick:0.975},nitro:{slick:0.99,flam:1},volt:{shock:1},wine:{slick:0.99},coffee:{heat:1,slick:0.99},icecream:{sticky:0.8,brk:150},zombie:{sticky:0.4,brk:90,acid:1},jam:{bouncy:0.7,sticky:0.3,brk:140},cream:{sink:1,sticky:0.3,brk:80},vampire:{sticky:1,brk:170},slush:{slick:0.997},hot:{heat:1,sticky:0.3,brk:90},soap:{slick:0.997,float:1},peanut:{sticky:1.6,brk:280},alien:{shock:1,slick:0.985}};
@@ -2394,6 +2441,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='rocks'){rockRain(x);return;}
   if(tool==='magnet'){placeMagnet(x,y);return;}
   if(tool==='drill'){startDrill(x,y);return;}
+  if(tool==='cactus'){plantCactus(x,y);return;}
   if(tool==='boomerang'){throwBoomerang(x,y);return;}
   if(tool==='plane'){callPlane(x,y);return;}
   if(tool==='crush'){stompAt(x,y);return;}
@@ -2422,8 +2470,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 const spawn=()=>makeMonkey(rand(0.25,0.75)*W,-120*U);
 document.getElementById('newBtn').onclick=()=>{ensureAudio();spawn();};
-document.getElementById('resetBtn').onclick=()=>{ensureAudio();while(M.length)removeMonkey(M[0]);ST=[];D=[];G=[];PO=[];BM=[];EX=[];SMK=[];RK=[];BL=[];CF=[];POO=[];BEADS=[];for(const p of P)p.glue=null;ICE=[];BAN=[];BEES=[];BUB=[];BPOP=[];TR=[];PJ=[];ARW=[];DROPS2=[];ACID=[];BOOMS=[];SW=[];CROC=[];HARP=[];RAIN=[];MAG=[];DRL=[];MC=[];MH={};for(const p of PL)p.snd&&p.snd();PL=[];WR=[];MT=[];ROCKS=[];NK=[];NUKE=null;ASH=[];SPL=[];MIST=[];pins=[];FIRE=[];nails=[];grabs.clear();dcx.setTransform(1,0,0,1,0,0);dcx.clearRect(0,0,decal.width,decal.height);ripped=0;gloveB=0;RUSH.t=0;rushBtn.classList.remove('on');setScore();makeMonkey(W/2,floorY-260*U);};
-const TOOLS=[['hand','✋ Mano'],['punch','🥊 Puño'],['bat','🏏 Bate'],['crush','🦶 Pisotón'],['knife','🔪 Cuchillo'],['saw','🪚 Sierra'],['hammer','🔨 Martillo'],['pick','🧊 Picahielo'],['nail','📌 Clavadora'],['fire','🔥 Lanzallamas'],['water','💧 Manguera'],['bomb','💣 Bomba'],['rocket','🚀 Cohete'],['balloon','🎈 Globo'],['zap','⚡ Rayo'],['vortex','🌀 Vórtice'],['nuke','☢ Nuclear'],['poo','💩 Caca'],['plane','✈ Avión'],['meteor','☄ Meteorito'],['freeze','❄ Congelar'],['banana','🍌 Plátano'],['bees','🐝 Abejas'],['bubble','🫧 Burbuja'],['trap','🪤 Trampa'],['axe','🪓 Hacha'],['arrow','🏹 Arco'],['shuriken','✴ Shuriken'],['cannon','💥 Cañón'],['anvil','🧱 Yunque'],['piano','🎹 Piano'],['acid','🧪 Ácido'],['boomerang','🪃 Bumerán'],['sword','⚔ Espada'],['croc','🐊 Cocodrilo'],['harpoon','🔱 Arpón'],['rocks','🪨 Lluvia de rocas'],['magnet','🧲 Imán'],['drill','🔩 Taladro']];
+document.getElementById('resetBtn').onclick=()=>{ensureAudio();while(M.length)removeMonkey(M[0]);ST=[];D=[];G=[];PO=[];BM=[];EX=[];SMK=[];RK=[];BL=[];CF=[];POO=[];BEADS=[];for(const p of P)p.glue=null;ICE=[];BAN=[];BEES=[];BUB=[];BPOP=[];TR=[];PJ=[];ARW=[];DROPS2=[];ACID=[];BOOMS=[];SW=[];CROC=[];HARP=[];RAIN=[];MAG=[];DRL=[];CACT=[];MC=[];MH={};for(const p of PL)p.snd&&p.snd();PL=[];WR=[];MT=[];ROCKS=[];NK=[];NUKE=null;ASH=[];SPL=[];MIST=[];pins=[];FIRE=[];nails=[];grabs.clear();dcx.setTransform(1,0,0,1,0,0);dcx.clearRect(0,0,decal.width,decal.height);ripped=0;gloveB=0;RUSH.t=0;resetGen++;FX=[];ZP=[];BPOP=[];flashT=0;slowT=0;cam.t=cam.T;rushBtn.classList.remove('on');setScore();makeMonkey(W/2,floorY-260*U);};
+const TOOLS=[['hand','✋ Mano'],['punch','🥊 Puño'],['bat','🏏 Bate'],['crush','🦶 Pisotón'],['knife','🔪 Cuchillo'],['saw','🪚 Sierra'],['hammer','🔨 Martillo'],['pick','🧊 Picahielo'],['nail','📌 Clavadora'],['fire','🔥 Lanzallamas'],['water','💧 Manguera'],['bomb','💣 Bomba'],['rocket','🚀 Cohete'],['balloon','🎈 Globo'],['zap','⚡ Rayo'],['vortex','🌀 Vórtice'],['nuke','☢ Nuclear'],['poo','💩 Caca'],['plane','✈ Avión'],['meteor','☄ Meteorito'],['freeze','❄ Congelar'],['banana','🍌 Plátano'],['bees','🐝 Abejas'],['bubble','🫧 Burbuja'],['trap','🪤 Trampa'],['axe','🪓 Hacha'],['arrow','🏹 Arco'],['shuriken','✴ Shuriken'],['cannon','💥 Cañón'],['anvil','🧱 Yunque'],['piano','🎹 Piano'],['acid','🧪 Ácido'],['boomerang','🪃 Bumerán'],['sword','⚔ Espada'],['croc','🐊 Cocodrilo'],['harpoon','🔱 Arpón'],['rocks','🪨 Lluvia de rocas'],['magnet','🧲 Imán'],['drill','🔩 Taladro'],['cactus','🌵 Cactus']];
 const toolsEl=document.getElementById('tools');
 
 scoreEl.insertAdjacentHTML('beforebegin','<button class="btn" id="hookBtn">Gancho: no</button><button class="btn" id="modeBtn">Modo: Sangre</button><button class="btn" id="skinBtn">Aspecto: Clásico</button><button class="btn" id="sceneBtn">Escenario: Selva</button><button class="btn" id="gravBtn">Gravedad: Normal</button>');

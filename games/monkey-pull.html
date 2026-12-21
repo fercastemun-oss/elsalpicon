@@ -633,18 +633,18 @@ function spawnGut(j){
 }
 function pickSpine(x,y,tol){let best=null;for(const st of ST){if(st.kind!=='vert'||st.dead)continue;const n=st.pts.length;for(let i=1;i<n-(st.b?1:0);i++){const q=st.pts[i],d=hyp(q.x-x,q.y-y);if(d<tol&&(!best||d<best.d))best={st,i,d};}}return best;}
 function updGut(st,dt){
-  st.age+=dt;if(st.grow&&st.b){const A0=anc(st.a),B0=anc(st.b),P0=st.pts;if(hyp(B0.x-A0.x,B0.y-A0.y)>st.rest*(P0.length-1)*0.85&&P0.length<st.maxN){P0.splice(P0.length-1,0,{x:B0.x,y:B0.y,px:B0.x,py:B0.y});if(Math.random()<0.35)crack(0.25);}}
-  const s=st.m.s,pts=st.pts,n=pts.length,A=anc(st.a),B=st.b?anc(st.b):null,g=2300*s*dt*dt,r=st.t0*0.5;
+  st.age+=dt;if(st.grow&&st.b&&st.a){const A0=anc(st.a),B0=anc(st.b),P0=st.pts;if(hyp(B0.x-A0.x,B0.y-A0.y)>st.rest*(P0.length-1)*0.85&&P0.length<st.maxN){P0.splice(P0.length-1,0,{x:B0.x,y:B0.y,px:B0.x,py:B0.y});if(Math.random()<0.35)crack(0.25);}}
+  const s=st.m.s,pts=st.pts,n=pts.length,A=st.a?anc(st.a):null,B=st.b&&st.a?anc(st.b):null,g=2300*s*dt*dt,r=st.t0*0.5;
   const GI=st.gi&&st.gi<n?st.gi:0;
-  for(let i=1;i<n;i++){if((B&&i===n-1)||i===GI)continue;const p=pts[i],vx=(p.x-p.px)*0.99,vy=(p.y-p.py)*0.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g;}
+  for(let i=A?1:0;i<n;i++){if((B&&i===n-1)||i===GI)continue;const p=pts[i],vx=(p.x-p.px)*0.99,vy=(p.y-p.py)*0.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g;}
   for(let it=0;it<8;it++){
-    pts[0].x=A.x;pts[0].y=A.y;if(B){pts[n-1].x=B.x;pts[n-1].y=B.y;}if(GI){const G=pts[GI];G.px=G.x;G.py=G.y;G.x=st.gx;G.y=Math.min(st.gy,floorY-r);}
-    for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],wp=(i===0||i===GI)?0:1,wq=((B&&i+1===n-1)||i+1===GI)?0:1,ws=wp+wq;if(!ws)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1e-6,f=(d-st.rest)/d/ws;p.x+=dx*f*wp;p.y+=dy*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;}
-    for(let i=1;i<n;i++){const p=pts[i],rr=st.kind==='eye'&&i===n-1?9*s:r;if(p.y>floorY-rr)p.y=floorY-rr;if(p.x<rr)p.x=rr;else if(p.x>W-rr)p.x=W-rr;}
+    if(A){pts[0].x=A.x;pts[0].y=A.y;}if(B){pts[n-1].x=B.x;pts[n-1].y=B.y;}if(GI){const G=pts[GI];G.px=G.x;G.py=G.y;G.x=st.gx;G.y=Math.min(st.gy,floorY-r);}
+    for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],wp=((i===0&&A)||i===GI)?0:1,wq=((B&&i+1===n-1)||i+1===GI)?0:1,ws=wp+wq;if(!ws)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1e-6,f=(d-st.rest)/d/ws;p.x+=dx*f*wp;p.y+=dy*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;}
+    for(let i=A?1:0;i<n;i++){const p=pts[i],rr=st.kind==='eye'&&i===n-1?9*s:r;if(p.y>floorY-rr)p.y=floorY-rr;if(p.x<rr)p.x=rr;else if(p.x>W-rr)p.x=W-rr;}
   }
-  for(let i=1;i<n;i++){const p=pts[i];if(p.y>=floorY-r-0.5)p.px=p.x-(p.x-p.px)*0.8;}
-  if(GI){const G=pts[GI],dx=G.x-A.x,dy=G.y-A.y,dd=hyp(dx,dy)||1,tot=st.rest*GI;if(dd>tot){const k=Math.min((dd-tot)*0.45,10*s)/dd,pa=st.a.p;if(!pa.pin){pa.x+=dx*k;pa.y+=dy*k;}}}
-  if(B){const dd=hyp(B.x-A.x,B.y-A.y),tot=st.rest*(n-1);
+  for(let i=A?1:0;i<n;i++){const p=pts[i];if(p.y>=floorY-r-0.5)p.px=p.x-(p.x-p.px)*0.8;}
+  if(GI&&A){const G=pts[GI],dx=G.x-A.x,dy=G.y-A.y,dd=hyp(dx,dy)||1,tot=st.rest*GI;if(dd>tot){const k=Math.min((dd-tot)*0.45,10*s)/dd,pa=st.a.p;if(!pa.pin){pa.x+=dx*k;pa.y+=dy*k;}}}
+  if(B&&A){const dd=hyp(B.x-A.x,B.y-A.y),tot=st.rest*(n-1);
     if(dd>tot*0.95){const t=Math.min((dd-tot*0.95)*0.05,1.5*s),ux=(B.x-A.x)/dd,uy=(B.y-A.y)/dd,pa=st.a.p,pb=st.b.p;if(!pa.pin){pa.x+=ux*t*pa.w*0.5;pa.y+=uy*t*pa.w*0.5;}if(!pb.pin){pb.x-=ux*t*pb.w*0.5;pb.y-=uy*t*pb.w*0.5;}}
     if(dd>st.limit){splitStrand(st);squelch(1);return;}}
   else{st.life-=dt;if(st.life<=0){st.dead=true;return;}}
@@ -691,7 +691,7 @@ function splitStrand(st,kk){
   if(ST.length>ST_MAX*0.85&&st.kind!=='gut'){st.dead=true;const p=st.pts[st.pts.length>>1];D.push({x:p.x,y:p.y,vx:0,vy:0,r:Math.max(1.2*st.m.s,st.thick*0.5)});return;}
   st.dead=true;const n=st.pts.length,k=kk!=null&&n>=3?clamp(kk,1,n-2):clamp(Math.floor(n/2+rand(-3,3)),2,n-3),s=st.m.s;
   const fb=st.kind==='fiber',gt=st.kind==='gut';
-  const mk=(anchor,pts)=>ST.push({m:st.m,j:st.j,kind:st.kind,a:anchor,b:null,t0:st.t0,pts:pts.map(p=>({x:p.x,y:p.y,px:p.px,py:p.py,stuck:p.stuck})),rest:st.rest,L0:st.L0/2,minRest:st.minRest,thick:st.thick,age:0,life:gt?rand(25,40):fb?rand(1.2,2.5):rand(2.5,7)*PH().life,drip:rand(0.1,0.5),beads:beadSet()});
+  const mk=(anchor,pts)=>{if(!anchor&&st.kind!=='vert'&&st.kind!=='gut'){for(const q of pts)if(Math.random()<0.5)D.push({x:q.x,y:q.y,vx:rand(-40,40)*s,vy:rand(-60,20)*s,r:Math.max(1.1*s,st.thick*rand(0.3,0.6))});return;}ST.push({free:!anchor,m:st.m,j:st.j,kind:st.kind,a:anchor,b:null,t0:st.t0,pts:pts.map(p=>({x:p.x,y:p.y,px:p.px,py:p.py,stuck:p.stuck})),rest:st.rest,L0:st.L0/2,minRest:st.minRest,thick:st.thick,age:0,life:st.kind==='vert'?rand(30,50):gt?rand(25,40):fb?rand(1.2,2.5):rand(2.5,7)*PH().life,drip:rand(0.1,0.5),beads:beadSet()});};
   mk(st.a,st.pts.slice(0,k+1));mk(st.b,st.pts.slice(k).reverse());
   if(PH().wobble)for(const q of st.pts){q.px+=(Math.random()-0.5)*6*s;q.py+=(Math.random()-0.5)*6*s;}
   const p=st.pts[k];for(let i=0;i<3;i++)D.push({x:p.x,y:p.y,vx:rand(-80,80)*s,vy:rand(-120,20)*s,r:Math.max(1.2*s,st.thick*rand(0.3,0.6))});
@@ -2912,7 +2912,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='knife'){if(p&&p.part.type==='brain'){gash(p.part,x,y,rand(0,3),0.6);swish();}try{cv.setPointerCapture(e.pointerId);}catch(_){}slashes.set(e.pointerId,{x,y,t:now,hit:new Set()});kTrail.push({x,y,t:now});if(!hintT)hintT=setTimeout(()=>hint.style.opacity=0,5000);return;}
   if(p&&now-lastTap.t<330&&hyp(x-lastTap.x,y-lastTap.y)<34){togglePin(p);lastTap.t=0;return;}
   lastTap={t:now,x,y};
-  {const sg=pickSpine(x,y,e.pointerType==='touch'?26:16);if(sg&&(!p||sg.d<hyp(p.x-x,p.y-y)+4)){try{cv.setPointerCapture(e.pointerId);}catch(_){}sg.st.gi=sg.i;sg.st.gx=x;sg.st.gy=y;grabs.set(e.pointerId,{p:sg.st.a.p,sp:sg,ox:0,oy:0,x,y,sx:x,sy:y,t0:now});cv.classList.add('drag');squelch(0.8);crack(0.35);if(!sg.st.m.dead&&Math.random()<0.5)hoo();return;}}
+  {const sg=pickSpine(x,y,e.pointerType==='touch'?26:16);if(sg&&(!p||sg.d<hyp(p.x-x,p.y-y)+4)){try{cv.setPointerCapture(e.pointerId);}catch(_){}sg.st.gi=sg.i;sg.st.gx=x;sg.st.gy=y;grabs.set(e.pointerId,{p:sg.st.a?sg.st.a.p:sg.st.m.parts[0].pts[0],sp:sg,ox:0,oy:0,x,y,sx:x,sy:y,t0:now});cv.classList.add('drag');squelch(0.8);crack(0.35);if(!sg.st.m.dead&&Math.random()<0.5)hoo();return;}}
   if(!p)return;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(p.hooked){p.hooked=false;p.pin=null;squelch(0.6);}

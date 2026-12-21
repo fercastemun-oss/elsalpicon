@@ -469,7 +469,7 @@ function solveJoint(j){
   const wa=a.pin?0:a.w,wb=b.pin?0:b.w,ws=wa+wb;if(!ws)return;
   const f=(d-j.L)/d*k/ws;a.x+=dx*f*wa;a.y+=dy*f*wa;b.x-=dx*f*wb;b.y-=dy*f*wb;
 }
-function solveGrab(g){const p=g.p,tx=g.x+g.ox,ty=g.y+g.oy;if(p.nailed){if(hyp(tx-p.pin.x,ty-p.pin.y)>80*p.m.s)unnail(p);else return;}if(p.pin){p.pin.x=tx;p.pin.y=Math.min(ty,floorY-p.r);p.x=p.pin.x;p.y=p.pin.y;return;}
+function solveGrab(g){if(g.sp){const st=g.sp.st;st.gx=g.x;st.gy=g.y;return;}const p=g.p,tx=g.x+g.ox,ty=g.y+g.oy;if(p.nailed){if(hyp(tx-p.pin.x,ty-p.pin.y)>80*p.m.s)unnail(p);else return;}if(p.pin){p.pin.x=tx;p.pin.y=Math.min(ty,floorY-p.r);p.x=p.pin.x;p.y=p.pin.y;return;}
   let dx=(tx-p.x)*0.26,dy=(ty-p.y)*0.26;const l=hyp(dx,dy),mx=9*p.m.s;if(l>mx){dx*=mx/l;dy*=mx/l;}p.x+=dx;p.y+=dy;}
 function groups(){let g=0;for(const m of M){for(const pt of m.parts)pt.grp=-1;for(const pt of m.parts){if(pt.grp>=0)continue;const st=[pt];pt.grp=++g;while(st.length){const c=st.pop();for(const j of m.joints){if(j.state===2)continue;const o=j.A.part===c?j.B.part:j.B.part===c?j.A.part:null;if(o&&o.grp<0){o.grp=g;st.push(o);}}}}}}
 function collide(){
@@ -631,16 +631,19 @@ function spawnGut(j){
   for(let i=0;i<n;i++){const t=i/(n-1),x=A.x+(B.x-A.x)*t+Math.sin(t*9+ph)*10*s,y=A.y+(B.y-A.y)*t+Math.sin(t*Math.PI)*tot*0.3;st.pts.push({x,y,px:x,py:y});}
   st.limit=tot*1.9;ST.push(st);
 }
+function pickSpine(x,y,tol){let best=null;for(const st of ST){if(st.kind!=='vert'||st.dead)continue;const n=st.pts.length;for(let i=1;i<n-(st.b?1:0);i++){const q=st.pts[i],d=hyp(q.x-x,q.y-y);if(d<tol&&(!best||d<best.d))best={st,i,d};}}return best;}
 function updGut(st,dt){
   st.age+=dt;if(st.grow&&st.b){const A0=anc(st.a),B0=anc(st.b),P0=st.pts;if(hyp(B0.x-A0.x,B0.y-A0.y)>st.rest*(P0.length-1)*0.85&&P0.length<st.maxN){P0.splice(P0.length-1,0,{x:B0.x,y:B0.y,px:B0.x,py:B0.y});if(Math.random()<0.35)crack(0.25);}}
   const s=st.m.s,pts=st.pts,n=pts.length,A=anc(st.a),B=st.b?anc(st.b):null,g=2300*s*dt*dt,r=st.t0*0.5;
-  for(let i=1;i<n;i++){if(B&&i===n-1)continue;const p=pts[i],vx=(p.x-p.px)*0.99,vy=(p.y-p.py)*0.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g;}
+  const GI=st.gi&&st.gi<n?st.gi:0;
+  for(let i=1;i<n;i++){if((B&&i===n-1)||i===GI)continue;const p=pts[i],vx=(p.x-p.px)*0.99,vy=(p.y-p.py)*0.99;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g;}
   for(let it=0;it<8;it++){
-    pts[0].x=A.x;pts[0].y=A.y;if(B){pts[n-1].x=B.x;pts[n-1].y=B.y;}
-    for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],wp=i===0?0:1,wq=(B&&i+1===n-1)?0:1,ws=wp+wq;if(!ws)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1e-6,f=(d-st.rest)/d/ws;p.x+=dx*f*wp;p.y+=dy*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;}
+    pts[0].x=A.x;pts[0].y=A.y;if(B){pts[n-1].x=B.x;pts[n-1].y=B.y;}if(GI){const G=pts[GI];G.px=G.x;G.py=G.y;G.x=st.gx;G.y=Math.min(st.gy,floorY-r);}
+    for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],wp=(i===0||i===GI)?0:1,wq=((B&&i+1===n-1)||i+1===GI)?0:1,ws=wp+wq;if(!ws)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1e-6,f=(d-st.rest)/d/ws;p.x+=dx*f*wp;p.y+=dy*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;}
     for(let i=1;i<n;i++){const p=pts[i],rr=st.kind==='eye'&&i===n-1?9*s:r;if(p.y>floorY-rr)p.y=floorY-rr;if(p.x<rr)p.x=rr;else if(p.x>W-rr)p.x=W-rr;}
   }
   for(let i=1;i<n;i++){const p=pts[i];if(p.y>=floorY-r-0.5)p.px=p.x-(p.x-p.px)*0.8;}
+  if(GI){const G=pts[GI],dx=G.x-A.x,dy=G.y-A.y,dd=hyp(dx,dy)||1,tot=st.rest*GI;if(dd>tot){const k=Math.min((dd-tot)*0.45,10*s)/dd,pa=st.a.p;if(!pa.pin){pa.x+=dx*k;pa.y+=dy*k;}}}
   if(B){const dd=hyp(B.x-A.x,B.y-A.y),tot=st.rest*(n-1);
     if(dd>tot*0.95){const t=Math.min((dd-tot*0.95)*0.05,1.5*s),ux=(B.x-A.x)/dd,uy=(B.y-A.y)/dd,pa=st.a.p,pb=st.b.p;if(!pa.pin){pa.x+=ux*t*pa.w*0.5;pa.y+=uy*t*pa.w*0.5;}if(!pb.pin){pb.x-=ux*t*pb.w*0.5;pb.y-=uy*t*pb.w*0.5;}}
     if(dd>st.limit){splitStrand(st);squelch(1);return;}}
@@ -1525,7 +1528,7 @@ function drawGrabs(){
     const fl=g?6:12;for(let i=0;i<4;i++){const fx=(-7.5+i*5)*s;ctx.beginPath();ctx.roundRect(fx-2.4*s,-fl*s-2*s,4.8*s,(fl+6)*s,2.4*s);ctx.fill();ctx.stroke();}
     ctx.beginPath();ctx.roundRect(8*s,-2*s,10*s,5*s,2.5*s);ctx.fill();ctx.stroke();
     ctx.fillStyle='#2a1a12';ctx.font=`bold ${11*s}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('2',0,8*s);ctx.restore();}
-  for(const g of grabs.values()){const p=g.p,tx=g.x+g.ox,ty=g.y+g.oy;
+  for(const g of grabs.values()){const p=g.sp?(g.sp.st.pts[g.sp.st.gi]||g.p):g.p,tx=g.x+g.ox,ty=g.y+g.oy;
     ctx.setLineDash([5,6]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
     ctx.beginPath();ctx.arc(tx,ty,9,0,7);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}
 }
@@ -2892,6 +2895,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='knife'){if(p&&p.part.type==='brain'){gash(p.part,x,y,rand(0,3),0.6);swish();}try{cv.setPointerCapture(e.pointerId);}catch(_){}slashes.set(e.pointerId,{x,y,t:now,hit:new Set()});kTrail.push({x,y,t:now});if(!hintT)hintT=setTimeout(()=>hint.style.opacity=0,5000);return;}
   if(p&&now-lastTap.t<330&&hyp(x-lastTap.x,y-lastTap.y)<34){togglePin(p);lastTap.t=0;return;}
   lastTap={t:now,x,y};
+  {const sg=pickSpine(x,y,e.pointerType==='touch'?26:16);if(sg&&(!p||sg.d<hyp(p.x-x,p.y-y)+4)){try{cv.setPointerCapture(e.pointerId);}catch(_){}sg.st.gi=sg.i;sg.st.gx=x;sg.st.gy=y;grabs.set(e.pointerId,{p:sg.st.a.p,sp:sg,ox:0,oy:0,x,y,sx:x,sy:y,t0:now});cv.classList.add('drag');squelch(0.8);crack(0.35);if(!sg.st.m.dead&&Math.random()<0.5)hoo();return;}}
   if(!p)return;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(p.hooked){p.hooked=false;p.pin=null;squelch(0.6);}
@@ -2901,7 +2905,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{const [wx,wy]=world(e.clientX,e.clientY);hover={x:wx,y:wy};const fl=flames.get(e.pointerId)||hoses.get(e.pointerId)||vortexes.get(e.pointerId);if(fl){fl.x=wx;fl.y=wy;return;}const sl=slashes.get(e.pointerId);if(sl&&sl.saw){const x=wx,y=wy;sawAt(sl.x,sl.y,x,y);sawFx={x,y,a:Math.atan2(y-sl.y,x-sl.x)||0,t:performance.now()};sl.x=x;sl.y=y;return;}
 if(sl){const now=performance.now(),x=wx,y=wy,d=hyp(x-sl.x,y-sl.y),v=d/Math.max(0.008,(now-sl.t)/1000);kTrail.push({x,y,t:now});if(v>300&&d>2)slashSeg(sl.x,sl.y,x,y,sl.hit);sl.x=x;sl.y=y;sl.t=now;return;}const g=grabs.get(e.pointerId);if(g){g.x=wx;g.y=wy;}});
-const release=e=>{const bt=bats.get(e.pointerId);if(bt){bats.delete(e.pointerId);const [bx,by]=world(e.clientX,e.clientY);if(e.type==='pointerup')batSwing(bt,bx,by);}slashes.delete(e.pointerId);vortexes.delete(e.pointerId);flames.delete(e.pointerId);hoses.delete(e.pointerId);const g=grabs.get(e.pointerId);if(g){g.p.grabbed=false;tryHook(g.p);grabs.delete(e.pointerId);}if(!grabs.size)cv.classList.remove('drag');if(e.pointerType==='touch')hover=null;};
+const release=e=>{const bt=bats.get(e.pointerId);if(bt){bats.delete(e.pointerId);const [bx,by]=world(e.clientX,e.clientY);if(e.type==='pointerup')batSwing(bt,bx,by);}slashes.delete(e.pointerId);vortexes.delete(e.pointerId);flames.delete(e.pointerId);hoses.delete(e.pointerId);const g=grabs.get(e.pointerId);if(g){if(g.sp)g.sp.st.gi=0;else{g.p.grabbed=false;tryHook(g.p);}grabs.delete(e.pointerId);}if(!grabs.size)cv.classList.remove('drag');if(e.pointerType==='touch')hover=null;};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 

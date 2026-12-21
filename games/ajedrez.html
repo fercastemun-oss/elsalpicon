@@ -99,6 +99,7 @@ function gmMove(st,time=1600,useBook=true){const key=hist.map(h=>sqN(h.m.f)+sqN(
 let gmBook=false,gmDepth=0;
 function bestMove(st,lvl){let greedy=0,d,noise;
  if(lvl===4&&boss.id==='alien'){const m=alienBook(st);if(m)return m;}
+ if(lvl===4&&boss.id==='torres'){const m=rookSac(st);if(m)return m;}
  if(lvl===4){const a=boss.ai;gmBook=false;if(a.type==='gm')return gmMove(st,a.time,!!a.book);
   if(a.type==='chaos'){if(Math.random()<0.35){const L=legal(st),fun=L.filter(m=>m.cap||inCheck(make(st,m),'w'));const P=fun.length&&Math.random()<0.7?fun:L;chaosPick=true;return P[Math.random()*P.length|0];}chaosPick=false;return gmMove(st,800,false);}
   d=a.d;noise=a.noise;greedy=a.greedy||0;}
@@ -108,7 +109,13 @@ function bestMove(st,lvl){let greedy=0,d,noise;
 let chaosPick=false;
 const ALB={'':'e2e4','e2e4 c7c6':'d2d4','e2e4 c7c6 d2d4 d7d5':'b1c3','e2e4 c7c6 d2d4 d7d5 b1c3 d5e4':'c3e4','e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6':'e4g5','e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4g5 h7h6':'g5f7',
  'e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4g5 h7h6 g5f7 e8f7':'f1c4','e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4g5 h7h6 g5f7 e8f7 f1c4 e7e6':'d1f3','e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 g8f6 e4g5 h7h6 g5f7 e8f7 f1c4 c8e6':'c4e6'};
-let alienSac=false,alienCaro=false;
+let alienSac=false,alienCaro=false,rookSacd=false;
+function rookSac(st){if(hist.length<10||Math.random()<0.25)return null;const me=st.turn,op=me==='w'?'b':'w',L=legal(st);
+ const ek=kingSq(st.b,op),er=ek>>3,ec=ek&7;
+ const C=L.filter(m=>up(st.b[m.f])==='R'&&!m.promo).filter(m=>{const s2=make(st,m),hit=attacked(s2.b,m.t,op),capV=m.cap?VAL[up(m.cap)]:0;const near=Math.max(Math.abs((m.t>>3)-er),Math.abs((m.t&7)-ec))<=2;return hit&&capV<400&&(near||inCheck(s2,op));});
+ if(!C.length)return null;let base=-1e9;for(const x of L.slice(0,40)){const v=-nega(make(st,x),1,-1e9,1e9,1);if(v>base)base=v;}
+ let bm=null,bv=-1e9;for(const m of C){const v=-nega(make(st,m),1,-1e9,1e9,1);if(v>bv){bv=v;bm=m;}}
+ if(bm&&bv>=base-650&&bv>-450){rookSacd=true;return bm;}return null;}
 function alienBook(st){const key=hist.map(h=>sqN(h.m.f)+sqN(h.m.t)).join(' '),bk=ALB[key];if(!bk)return null;const m=legal(st).find(m=>sqN(m.f)+sqN(m.t)===bk);if(!m)return null;gmBook=true;
  if(bk==='g5f7')alienSac=true;else if(bk==='d2d4'||bk==='e4g5')alienCaro=true;return m;}
 // ===== clasificación de jugadas =====
@@ -186,6 +193,8 @@ const BOSSES=[
  {id:'fish',n:'Bloody Fish',e:'🐟',d:'Gran maestro con repertorio de apertura: Najdorf e India de Rey.',ai:{type:'gm',time:1600,book:1},duel:{lvl:4},bg:['#1a4a6a','#08182a'],L:null},
  {id:'alien',n:'El Alien del Gambito',e:'👽',white:1,d:'Juega con blancas el Alien Gambit (1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Ng5 h6 6.Nxf7!?). Tú llevas las negras.',ai:{type:'gm',time:1100},duel:{lvl:4,spd:1.25},bg:['#1a5a3a','#02100a'],
   L:{start:['Juega la Caro-Kann si te atreves, terrícola.','Hoy tú llevas las negras. Yo llevo el legado.','Mi nave tiene wifi. Tu rey no tiene salvación.'],capture:['¡Muestra recolectada!','Esa pieza ya está en órbita.','Beep boop. Ñam.'],lost:['En mi planeta eso es legal… creo.','Ouch. Anoto tu placa terrícola.'],check:['Jaque. Desde el espacio se ve clarito.','Tu rey está en mi radar.'],gambit:['¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','¡Peón al platillo! Dos jugadas para mí.'],caro:['¿Caro-Kann? Perfecto. Esto se pone interesante…','Muy bien… sigue así… 👽'],sac:['¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','¡Caballo a f7! ¡SACRIFICIO ALIENÍGENA!'],duelW:['¡Láser en la cara!'],duelL:['¡Mi antena! ¡MI ANTENA!'],win:['Jaque mate. ¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!'],lose:['Mi gambito… mi legado… ¡me voy a Marte!']}},
+ {id:'torres',n:'El Sacrificador de Torres',e:'🏰',d:'Le encanta regalar torres para atacar a tu rey. Locura total… pero a veces es brillante.',ai:{type:'gm',time:900},duel:{lvl:3,dmg:1.2},bg:['#6a3a0a','#1a0a02'],
+  L:{start:['Hoy alguna torre va a morir. Probablemente la mía.','¿Torres? ¿Para qué las quiero si puedo sacrificarlas?'],sac:['¡SACRIFICO LA TORRE! ¡SIEMPRE LA TORRE!','¡Tómala! ¡Es un regalo! ¡O una trampa!','¡TORRE AL MATADERO! ¡Confía en el proceso!','Los cobardes cuidan sus torres. Yo las lanzo.'],capture:['¡Eso! ¡Material para sacrificar después!','Gracias. Ahora puedo regalar más cosas.'],lost:['¡Era parte del plan! …creo.','Tranquilo, todavía me queda otra torre para regalar.'],check:['¡Jaque! ¿Sentiste el viento de la torre?','Tu rey está solito. Qué pena.'],duelW:['¡Torrazo!'],duelL:['¡Mis almenas!'],win:['¡Mate! ¿Ves? Las torres son para regalarlas.'],lose:['Me quedé sin torres… y sin partida.']}},
  {id:'verdugo',n:'El Verdugo',e:'🪓',d:'Jefe final. Libro, cálculo profundo y en duelo +25% vida y +30% de daño.',ai:{type:'gm',time:2600,book:1},duel:{lvl:4,hp:1.25,dmg:1.3,spd:1.05},bg:['#3a0606','#050000'],
   L:{start:['El cadalso está listo. Solo faltas tú.','Arrodíllate ante el tablero.'],book:['Cada jugada, un paso más hacia el cadalso.'],capture:['Ejecutada.','Siguiente.','La hoja nunca falla.'],lost:['Un rasguño. Mi hacha está afilada.','Lo pagarás con la cabeza.'],check:['Tu rey ya huele el cadalso.','Jaque. Pon el cuello.'],duelW:['Un golpe. Uno solo.'],duelL:['Imposible… nadie escapa del verdugo.'],win:['Que ruede la cabeza.'],lose:['…Has escapado del cadalso. Esta vez.']}}];
 let boss=BOSSES.find(b=>b.id==='fish');
@@ -193,7 +202,7 @@ const beaten=()=>{try{return JSON.parse(localStorage.getItem('ajedrezJefes')||'{
 function renderBosses(){const bt=beaten();document.getElementById('bosses').innerHTML=BOSSES.map((b,i)=>`<button data-b="${i}">${b.e} ${b.n}${bt[b.id]?' <span class="ok">✓</span>':''}<small>${i+1}. ${b.d}</small></button>`).join('');
  document.querySelectorAll('#bosses button').forEach(b=>b.onclick=()=>{C.audio();newGame(4,+b.dataset.b);});}
 function say(k){const L=(boss.L||GM),a=L[k]||GM[k];gmSay={s:a[Math.random()*a.length|0],t:3.2};}
-function gmReact(m){if(alienCaro){alienCaro=false;gmSay={s:pick(boss.L.caro),t:3};return;}if(alienSac){alienSac=false;gmSay={s:pick(boss.L.sac),t:4};const c=sqC(m.t);fx.push({x:W/2,y:BY+SQ*0.6,s:'¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!',t:3});alienFly={t:0,sq:m.t};shake=0.4;return;}if(boss.id==='payaso'&&chaosPick&&Math.random()<0.5){gmSay={s:['¡Jugada al azar! ¿O no? Jajaja.','¡Cerré los ojos para esa!','¡Elegida por mi pollo de goma!'][Math.random()*3|0],t:3};return;}if(gmBook&&Math.random()<0.35)say('book');else if(m.cap)say('capture');else{const s2=make(st,m);if(inCheck(s2,youC()))say('check');}}
+function gmReact(m){if(rookSacd){rookSacd=false;gmSay={s:pick(boss.L.sac),t:3.5};const c=sqC(m.t);fx.push({x:c.x,y:c.y-SQ*0.8,s:'¡SACRIFICIO DE TORRE!',t:2,col:'#ffb020'});shake=0.3;return;}if(alienCaro){alienCaro=false;gmSay={s:pick(boss.L.caro),t:3};return;}if(alienSac){alienSac=false;gmSay={s:pick(boss.L.sac),t:4};const c=sqC(m.t);fx.push({x:W/2,y:BY+SQ*0.6,s:'¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!',t:3});alienFly={t:0,sq:m.t};shake=0.4;return;}if(boss.id==='payaso'&&chaosPick&&Math.random()<0.5){gmSay={s:['¡Jugada al azar! ¿O no? Jajaja.','¡Cerré los ojos para esa!','¡Elegida por mi pollo de goma!'][Math.random()*3|0],t:3};return;}if(gmBook&&Math.random()<0.35)say('book');else if(m.cap)say('capture');else{const s2=make(st,m);if(inCheck(s2,youC()))say('check');}}
 let fights=true,st=init(),hist=[],mode=-1,sel=-1,moves=[],anim=null,over=false,thinking=false,lastM=null,dead={w:[],b:[]},corpses=[],drops=[],fx=[],shake=0,msgT=null;
 const stain=document.createElement('canvas');stain.width=stain.height=640;const sx=stain.getContext('2d');
 function newGame(m,bi){C.gore.clear();C.gore.view='top';mode=m;if(m===4)boss=BOSSES[bi];gmSay=null;if(m===4)setTimeout(()=>say('start'),400);st=init();hist=[];sel=-1;moves=[];anim=null;over=false;thinking=false;lastM=null;dead={w:[],b:[]};corpses=[];drops=[];fx=[];gUsed={w:0,b:0};gExtra=null;gPick=false;ufoA=null;sx.clearRect(0,0,640,640);msg.style.display='none';status();}
@@ -329,6 +338,12 @@ function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0d0808';ctx.fi
  if(thinking&&mode!==4){ctx.fillStyle='rgba(233,220,192,.8)';ctx.font="16px 'IM Fell English'";ctx.fillText('la obsidiana afila su hacha…',W/2,BY+B+50);}
  if(mode===4)drawGM();}
 const PORT={
+ torres(x,y,r,tt,mo){const c=ctx;c.save();c.translate(x,y+r*0.15);c.rotate(Math.sin(tt*3)*0.08);const w=r*0.36;
+  c.fillStyle='#d8c9a8';c.strokeStyle='#2a1c14';c.lineWidth=2;c.beginPath();c.moveTo(-w,r*0.5);c.lineTo(w,r*0.5);c.lineTo(w*0.8,-r*0.25);c.lineTo(w,-r*0.25);c.lineTo(w,-r*0.55);c.lineTo(w*0.5,-r*0.55);c.lineTo(w*0.5,-r*0.42);c.lineTo(w*0.17,-r*0.42);c.lineTo(w*0.17,-r*0.55);c.lineTo(-w*0.17,-r*0.55);c.lineTo(-w*0.17,-r*0.42);c.lineTo(-w*0.5,-r*0.42);c.lineTo(-w*0.5,-r*0.55);c.lineTo(-w,-r*0.55);c.lineTo(-w,-r*0.25);c.lineTo(-w*0.8,-r*0.25);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#fff';for(const s of[-1,1]){c.beginPath();c.arc(s*w*0.38,-r*0.08,r*0.11,0,7);c.fill();c.stroke();}c.fillStyle='#111';for(const s of[-1,1]){c.beginPath();c.arc(s*w*0.38+Math.sin(tt*9+s)*r*0.03,-r*0.08,r*0.045,0,7);c.fill();}
+  c.strokeStyle='#2a1c14';c.lineWidth=2.5;for(const s of[-1,1]){c.beginPath();c.moveTo(s*w*0.6,-r*0.26);c.lineTo(s*w*0.15,-r*0.19);c.stroke();}
+  c.fillStyle='#6a0a0a';c.beginPath();c.ellipse(0,r*0.15,w*0.45,r*0.05+r*0.1*mo,0,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-w*0.35,r*0.1,w*0.7,r*0.03);
+  c.fillStyle='#ff9a20';for(let i=0;i<5;i++){const a=tt*4+i*1.3;c.beginPath();c.arc(Math.cos(a)*w*1.2,-r*0.6+Math.sin(a*1.3)*r*0.08,r*0.05,0,7);c.fill();}c.restore();},
  alien(x,y,r,tt,mo){const c=ctx;c.fillStyle='#7ee05a';c.strokeStyle='#123a0a';c.lineWidth=2;c.beginPath();c.moveTo(x-r*0.12,y-r*0.42);c.lineTo(x-r*0.25,y-r*0.75);c.moveTo(x+r*0.12,y-r*0.42);c.lineTo(x+r*0.25,y-r*0.75);c.stroke();
   c.fillStyle='#ff4fa0';for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*0.25,y-r*0.77,r*0.07,0,7);c.fill();}
   const g=c.createRadialGradient(x-r*0.1,y-r*0.2,2,x,y,r*0.6);g.addColorStop(0,'#a8f48a');g.addColorStop(1,'#4aa83a');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r*0.42,r*0.5,0,0,7);c.fill();

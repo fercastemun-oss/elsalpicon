@@ -2881,6 +2881,18 @@ function tick(t){
   updKH(dt);shake*=0.86;updFlies(dt);
   render();
 }
+/* ---------- guardar preferencias (aspecto, sangre, escenario, gravedad, herramienta) ---------- */
+{const KEY='monkeyPullPrefs';let last='';
+  const cur=()=>JSON.stringify({s:SKINS[skinI][0],m:MODES[modeI],e:SCENES[sceneI].name,g:gravI,t:tool});
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){
+    const si=SKINS.findIndex(x=>x[0]===o.s);if(si>0&&owns('s:'+si))applySkin(si);
+    const mi=MODES.indexOf(o.m);if(mi>0&&owns('m:'+o.m))applyMode(mi);
+    const ei=SCENES.findIndex(x=>x.name===o.e);if(ei>0&&owns('e:'+ei)){applyScene(ei);}
+    if(o.g>0&&o.g<GRAVS.length){gravI=o.g;GRAV=GRAVS[gravI][1];gravBtn.textContent='Gravedad: '+GRAVS[gravI][0];gravBtn.classList.toggle('main',gravI>0);}
+    if(o.t&&o.t!=='hand'&&TOOLS.some(x=>x[0]===o.t)&&owns('t:'+o.t))setTool(o.t);}}catch(e){}
+  last=cur();setInterval(()=>{try{const c=cur();if(c!==last){last=c;localStorage.setItem(KEY,c);}}catch(e){}},700);
+  const sv=()=>{try{const c=cur();if(c!==last){last=c;localStorage.setItem(KEY,c);}}catch(e){}};addEventListener('click',()=>setTimeout(sv,60),true);addEventListener('pointerup',()=>setTimeout(sv,60),true);
+  addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,cur());}catch(e){}});addEventListener('visibilitychange',()=>{if(document.hidden)sv();});}
 requestAnimationFrame(frame);
 }
 </script>

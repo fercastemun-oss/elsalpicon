@@ -94,8 +94,8 @@ D.init=c=>{cv=c;ctx=c.getContext('2d');
    for(const k of['A','S','D','W'])if(Math.hypot(e.clientX-c[k].x,e.clientY-c[k].y)<c[k].r*1.15){qa[k+'_'+c.ctrl]=1;c[k].p=0.15;return;}}});
  const mvJ=e=>{for(const k in joy){const j=joy[k];if(j&&j.id===e.pointerId){let dx=(e.clientX-j.cx)/j.r,dy=(e.clientY-j.cy)/j.r;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}j.x=dx;j.y=dy;}}};
  addEventListener('pointermove',mvJ);const upJ=e=>{for(const k in joy)if(joy[k]&&joy[k].id===e.pointerId)joy[k]=null;};addEventListener('pointerup',upJ);addEventListener('pointercancel',upJ);};
-D.start=o=>{opts=o;const aw=o.att===o.att.toUpperCase();const ctrlOf=white=>o.mode===0?(white?'p1':'p2'):(white?'h':'ai');
- const a=fighter(o.att,ctrlOf(aw),aw?-2.6:2.6,aw?-1.6:1.6),d=fighter(o.def,ctrlOf(!aw),aw?2.6:-2.6,aw?1.6:-1.6);if(o.buff)for(const f of[a,d])if(!f.white){f.hp=f.max=Math.round(f.max*(o.buff.hp||1));f.dm=o.buff.dmg||1;f.sm=o.buff.spd||1;f.ls=o.buff.life||0;}
+D.start=o=>{opts=o;const aw=o.att===o.att.toUpperCase();const yw=o.you!=='b';const ctrlOf=white=>o.mode===0?(white?'p1':'p2'):(white===yw?'h':'ai');
+ const a=fighter(o.att,ctrlOf(aw),aw?-2.6:2.6,aw?-1.6:1.6),d=fighter(o.def,ctrlOf(!aw),aw?2.6:-2.6,aw?1.6:-1.6);if(o.buff)for(const f of[a,d])if(f.ctrl==='ai'){f.hp=f.max=Math.round(f.max*(o.buff.hp||1));f.dm=o.buff.dmg||1;f.sm=o.buff.spd||1;f.ls=o.buff.life||0;}
  A=a;Bf=d;for(const f of[a,d])if(f.ctrl==='ai')setW(f,Math.random()*3|0);
  zones=[];parts=[];decals=[];projs=[];rings=[];pops=[];phase='intro';pt=0;slow=0;endT=0;winner=null;keys={};qa={};joy={};D.on=true;C.yell();};
 const lvl=()=>opts.lvl||opts.mode||2;

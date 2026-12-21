@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:100%}
 @media (max-width:600px){#card h2{font-size:40px}#card p{font-size:15px}#card #modes button{font-size:17px;padding:5px 3px}#card #bosses button{font-size:15px;padding:5px 4px}#bosses small{font-size:11px}#modes,#bosses{gap:6px}#bar{gap:5px;flex-wrap:nowrap}#st{font-size:17px;max-width:38vw;text-align:center;line-height:1.05}.b{font-size:13px;padding:3px 6px;white-space:nowrap}}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div id="bar"><button class="b" id="menu">☰ Menú</button><span id="st"></span><button class="b" id="fights">⚔ Duelos: Sí</button><button class="b" id="undo">↶ Deshacer</button></div>
+<div id="bar"><button class="b" id="menu">☰ Menú</button><span id="st"></span><button class="b" id="fights">⚔ Duelos: Sí</button><button class="b" id="gambit" title="Sacrifica un peón: el OVNI se lo lleva y tú mueves dos veces seguidas (una vez por partida)">👽 Alien Gambit</button><button class="b" id="undo">↶ Deshacer</button></div>
 <div id="msg"><div id="card"><h2 id="mt">Ajedrez Sangriento</h2><div id="mb"><p>Ajedrez de verdad, pero cada captura es un <b>duelo a muerte en 3D</b>.</p><p>Si el atacante gana, se come a la pieza. Si pierde, muere él.</p><p>Cada pieza tiene <b>3 armas</b> (cámbialas con Q) y <b>2 habilidades</b>: ★ y ◆.</p><p>Fuego, sangrado, veneno, robo de vida, maldiciones…</p></div>
 <div id="modes"><button data-m="1">Contra CPU · Fácil</button><button data-m="2">Contra CPU · Normal</button><button data-m="3">Contra CPU · Difícil</button><button data-m="0">2 Jugadores</button></div><h3>☠ Jefes</h3><div id="bosses"></div></div></div>
 <script src="common.js"></script>
@@ -105,6 +105,23 @@ function bestMove(st,lvl){let greedy=0,d,noise;
  const M=sortM(st,legal(st));let bm=null,bv=-1e9;
  for(const m of M){const v=-nega(make(st,m),d-1,-1e9,1e9,1)+Math.random()*noise+(greedy&&m.cap?VAL[up(m.cap)]*0.6:0);if(v>bv){bv=v;bm=m;}}return bm;}
 let chaosPick=false;
+// ===== Alien Gambit =====
+let gUsed={w:0,b:0},gExtra=null,gPick=false,ufoA=null;
+function gambitBtn(){const b=document.getElementById('gambit');if(!b)return;const me=mode>0?'w':st.turn;const ok=mode>=0&&!over&&!gUsed[me]&&!gExtra&&st.b.some(p=>p===(me==='w'?'P':'p'));b.style.opacity=ok?1:0.4;b.textContent=gPick?'👽 Toca tu peón…':'👽 Alien Gambit';}
+function startGambit(sq){const p=st.b[sq],me=st.turn;gUsed[me]=1;gPick=false;sel=-1;moves=[];hist.push({st,dead:{w:dead.w.slice(),b:dead.b.slice()},m:{f:sq,t:sq},g:me});
+ const c=sqC(sq);ufoA={sq,p,x:c.x,y:c.y,t:0,me};fx.push({x:W/2,y:BY+SQ*0.6,s:'¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!',t:2.6});C.blip&&C.blip(900);gambitBtn();}
+function updUfoA(dt){const u=ufoA;if(!u)return;u.t+=dt;
+ if(u.t>0.9&&!u.zap){u.zap=1;const b=st.b.slice();b[u.sq]='';st={...st,b,ep:-1};dead[u.me].push('P');kill(u.p,u.sq,'Q',300);fx.push({x:u.x,y:u.y-SQ*0.9,s:'¡ABDUCIDO!',t:1.4});}
+ if(u.t>1.9){ufoA=null;gExtra={side:u.me,left:3};fx.push({x:W/2,y:BY+B*0.5,s:'¡DOS JUGADAS SEGUIDAS!',t:1.6});lastM=null;status();}}
+function drawUfoA(){const u=ufoA;if(!u)return;const s=SQ/64,t=u.t,ux=u.x,uy=u.y-SQ*1.5+(t<0.4?-(0.4-t)*SQ*6:t>1.5?-(t-1.5)*SQ*8:Math.sin(t*6)*3*s);ctx.save();
+ if(t>0.35&&t<1.5){const g=ctx.createLinearGradient(0,uy,0,u.y+SQ*0.4);g.addColorStop(0,'rgba(140,255,170,.6)');g.addColorStop(1,'rgba(140,255,170,.12)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ux-14*s,uy+8*s);ctx.lineTo(ux+14*s,uy+8*s);ctx.lineTo(ux+SQ*0.45,u.y+SQ*0.4);ctx.lineTo(ux-SQ*0.45,u.y+SQ*0.4);ctx.closePath();ctx.fill();
+  if(t>0.7&&t<1){ctx.strokeStyle='rgba(255,40,60,.95)';ctx.lineWidth=4*s;ctx.beginPath();ctx.moveTo(ux,uy+8*s);ctx.lineTo(u.x,u.y);ctx.stroke();}}
+ ctx.fillStyle='rgba(190,235,255,.6)';ctx.strokeStyle='#111';ctx.lineWidth=2.5*s;ctx.beginPath();ctx.ellipse(ux,uy-6*s,17*s,16*s,0,Math.PI,0);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#7ee05a';ctx.beginPath();ctx.ellipse(ux,uy-10*s,8*s,9*s,0,0,7);ctx.fill();ctx.fillStyle='#111';for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(ux+sx*3.5*s,uy-11*s,2.6*s,4*s,sx*0.4,0,7);ctx.fill();}
+ ctx.beginPath();ctx.ellipse(ux,uy-6*s,17*s,16*s,0,Math.PI,0);ctx.stroke();
+ const g2=ctx.createLinearGradient(0,uy-8*s,0,uy+9*s);g2.addColorStop(0,'#e8eef4');g2.addColorStop(1,'#5a6472');ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(ux,uy,38*s,9*s,0,0,7);ctx.fill();ctx.stroke();
+ for(let i=0;i<5;i++){ctx.fillStyle=(Math.floor(t*8)+i)%2?'#ffe86a':'#ff5a7a';ctx.beginPath();ctx.arc(ux-26*s+i*13*s,uy+1*s,2.6*s,0,7);ctx.fill();}
+ ctx.restore();}
 // ===== juego =====
 let gmSay=null;
 const GM={start:['Te doy las blancas. Las vas a necesitar.','Siéntate. Esto no va a doler… a mí.','Ya calculé tu derrota. Solo falta jugarla.'],
@@ -128,6 +145,8 @@ const BOSSES=[
  {id:'bruja',n:'Bruja de Huesos',e:'🧙',d:'Rápida y venenosa: sus piezas atacan veloces en duelo y calcula con malicia.',ai:{type:'gm',time:1200},duel:{lvl:4,spd:1.35,dmg:1.1},bg:['#2a0a3a','#07020c'],
   L:{start:['Mi caldero ya hierve. Falta tu rey.','Huesos, sangre y un tablero. Mi receta favorita.'],capture:['¡Al caldero!','Otro hueso para mi colección.','Abracadabra… desaparecida.'],lost:['Maldición… literalmente.','Te echaré un mal de ojo por eso.'],check:['Jaque. Siento el hechizo apretar.','Tu rey ya está embrujado.'],duelW:['¡Veneno de sapo, directo al corazón!'],duelL:['¡Mi escoba! ¡Mi sombrero!'],win:['Jaque mate. Al caldero contigo.'],lose:['Este conjuro… falló. Volveré.']}},
  {id:'fish',n:'Bloody Fish',e:'🐟',d:'Gran maestro con repertorio de apertura: Najdorf e India de Rey.',ai:{type:'gm',time:1600,book:1},duel:{lvl:4},bg:['#1a4a6a','#08182a'],L:null},
+ {id:'alien',n:'El Alien del Gambito',e:'👽',d:'Sacrifica peones con su OVNI para mover dos veces. Ataca a lo loco y en duelo es veloz.',ai:{type:'gm',time:1100},duel:{lvl:4,spd:1.25},bg:['#1a5a3a','#02100a'],
+  L:{start:['¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','Vengo de muy lejos para sacrificar peones.','Mi nave tiene wifi. Tu rey no tiene salvación.'],capture:['¡Muestra recolectada!','Esa pieza ya está en órbita.','Beep boop. Ñam.'],lost:['En mi planeta eso es legal… creo.','Ouch. Anoto tu placa terrícola.'],check:['Jaque. Desde el espacio se ve clarito.','Tu rey está en mi radar.'],gambit:['¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!','¡Peón al platillo! Dos jugadas para mí.'],duelW:['¡Láser en la cara!'],duelL:['¡Mi antena! ¡MI ANTENA!'],win:['Jaque mate. ¡ALIEN GAMBIT! MY GAMBIT, MY LEGACY!'],lose:['Mi gambito… mi legado… ¡me voy a Marte!']}},
  {id:'verdugo',n:'El Verdugo',e:'🪓',d:'Jefe final. Libro, cálculo profundo y en duelo +25% vida y +30% de daño.',ai:{type:'gm',time:2600,book:1},duel:{lvl:4,hp:1.25,dmg:1.3,spd:1.05},bg:['#3a0606','#050000'],
   L:{start:['El cadalso está listo. Solo faltas tú.','Arrodíllate ante el tablero.'],book:['Cada jugada, un paso más hacia el cadalso.'],capture:['Ejecutada.','Siguiente.','La hoja nunca falla.'],lost:['Un rasguño. Mi hacha está afilada.','Lo pagarás con la cabeza.'],check:['Tu rey ya huele el cadalso.','Jaque. Pon el cuello.'],duelW:['Un golpe. Uno solo.'],duelL:['Imposible… nadie escapa del verdugo.'],win:['Que ruede la cabeza.'],lose:['…Has escapado del cadalso. Esta vez.']}}];
 let boss=BOSSES.find(b=>b.id==='fish');
@@ -138,13 +157,16 @@ function say(k){const L=(boss.L||GM),a=L[k]||GM[k];gmSay={s:a[Math.random()*a.le
 function gmReact(m){if(boss.id==='payaso'&&chaosPick&&Math.random()<0.5){gmSay={s:['¡Jugada al azar! ¿O no? Jajaja.','¡Cerré los ojos para esa!','¡Elegida por mi pollo de goma!'][Math.random()*3|0],t:3};return;}if(gmBook&&Math.random()<0.35)say('book');else if(m.cap)say('capture');else{const s2=make(st,m);if(inCheck(s2,'w'))say('check');}}
 let fights=true,st=init(),hist=[],mode=-1,sel=-1,moves=[],anim=null,over=false,thinking=false,lastM=null,dead={w:[],b:[]},corpses=[],drops=[],fx=[],shake=0,msgT=null;
 const stain=document.createElement('canvas');stain.width=stain.height=640;const sx=stain.getContext('2d');
-function newGame(m,bi){C.gore.clear();C.gore.view='top';mode=m;if(m===4)boss=BOSSES[bi];gmSay=null;if(m===4)setTimeout(()=>say('start'),400);st=init();hist=[];sel=-1;moves=[];anim=null;over=false;thinking=false;lastM=null;dead={w:[],b:[]};corpses=[];drops=[];fx=[];sx.clearRect(0,0,640,640);msg.style.display='none';status();}
+function newGame(m,bi){C.gore.clear();C.gore.view='top';mode=m;if(m===4)boss=BOSSES[bi];gmSay=null;if(m===4)setTimeout(()=>say('start'),400);st=init();hist=[];sel=-1;moves=[];anim=null;over=false;thinking=false;lastM=null;dead={w:[],b:[]};corpses=[];drops=[];fx=[];gUsed={w:0,b:0};gExtra=null;gPick=false;ufoA=null;sx.clearRect(0,0,640,640);msg.style.display='none';status();}
 document.querySelectorAll('#card button[data-m]').forEach(b=>b.onclick=()=>{C.audio();newGame(+b.dataset.m);});renderBosses();
 document.getElementById('menu').onclick=()=>{document.getElementById('mt').textContent='Ajedrez Sangriento';document.getElementById('mb').innerHTML='<p>Elige cómo jugar.</p>';msg.style.display='grid';};
+document.getElementById('gambit').onclick=()=>{C.audio();if(Duelo.on||ufoA||anim||thinking||over||mode<0||st.turn===cpuCol()||gExtra)return;if(gUsed[st.turn]){fx.push({x:W/2,y:BY+B*0.5,s:'Ya usaste tu gambito',t:1.2});return;}gPick=!gPick;sel=-1;moves=[];gambitBtn();};
 document.getElementById('fights').onclick=e=>{fights=!fights;e.target.textContent='⚔ Duelos: '+(fights?'Sí':'No');};
-document.getElementById('undo').onclick=()=>{if(Duelo.on||anim||thinking||!hist.length)return;let n=mode>0?(st.turn==='w'?2:1):1;n=Math.min(n,hist.length);for(let i=0;i<n;i++){const h=hist.pop();st=h.st;dead=h.dead;}over=false;sel=-1;moves=[];lastM=hist.length?hist[hist.length-1].m:null;status();C.blip(300);};
+document.getElementById('undo').onclick=()=>{if(Duelo.on||anim||thinking||!hist.length)return;let n=mode>0?(st.turn==='w'?2:1):1;n=Math.min(n,hist.length);for(let i=0;i<n;i++){const h=hist.pop();st=h.st;dead=h.dead;if(h.g)gUsed[h.g]=0;}gExtra=null;gPick=false;over=false;sel=-1;moves=[];lastM=hist.length?hist[hist.length-1].m:null;status();C.blip(300);};
 const cpuCol=()=>mode>0?'b':null;
 function status(){if(over)return;
+ if(gExtra){gExtra.left--;if(gExtra.left<=0)gExtra=null;else if(st.turn!==gExtra.side){st={...st,turn:gExtra.side,ep:-1};const ks=kingSq(st.b,gExtra.side);if(ks>=0)fx.push({x:W/2,y:BY+B*0.5,s:'¡SEGUNDA JUGADA!',t:1.2});}}
+ gambitBtn();
  const wk=kingSq(st.b,'w'),bk=kingSq(st.b,'b');if(wk<0||bk<0){over=true;const win=wk<0?'b':'w';stE.textContent='¡Regicidio!';msgT=1500;finish(mode>0?(win==='w'?'¡Victoria!':'Derrota'):'¡Regicidio!',`El rey de ${wk<0?'hueso':'obsidiana'} perdió la cabeza en un duelo. Gana ${win==='w'?'Hueso':'Obsidiana'}.`,mode>0&&win==='w');return;}
  const M=legal(st),chk=inCheck(st,st.turn),who=st.turn==='w'?'Hueso':'Obsidiana';
  if(!M.length){over=true;if(chk){stE.textContent=`¡Jaque mate! Gana ${st.turn==='w'?'Obsidiana':'Hueso'}`;mateFx();}else{stE.textContent='Ahogado: tablas';finish('Tablas','Ahogado. Nadie gana, pero todos sangran.');}return;}
@@ -152,8 +174,9 @@ function status(){if(over)return;
  const expo=attacked(st.b,kingSq(st.b,st.turn==='w'?'b':'w'),st.turn);
  stE.textContent=(expo?'¡Rey enemigo expuesto! ':chk?'¡Jaque! ':'')+(mode>0?(st.turn==='w'?'Tu turno (Hueso)':mode===4?boss.n+' calcula…':'La CPU piensa…'):'Turno: '+who);
  if(chk)C.yell();
+ if(st.turn===cpuCol()&&mode===4&&boss.id==='alien'&&!gUsed.b&&!gExtra&&hist.length>=4&&!chk&&Math.random()<0.3){const ps=[];for(let i=0;i<64;i++)if(st.b[i]==='p')ps.push(i);if(ps.length>2){const sq=ps[Math.random()*ps.length|0];say('gambit');startGambit(sq);return;}}
  if(st.turn===cpuCol()){thinking=true;setTimeout(()=>{const m=bestMove(st,mode);thinking=false;if(m){if(mode===4)gmReact(m);doMove(m);}},mode===4?350:60);}}
-function finish(t,p,win){if(mode===4)say(win?'lose':'win');setTimeout(()=>{if(mode===4){p+=`<p style="color:#ff8080"><i>«${gmSay.s}»</i> — ${boss.n}</p>`;if(win){const bt=beaten();bt[boss.id]=1;localStorage.setItem('ajedrezJefes',JSON.stringify(bt));C.best('ajedrezGM',Object.keys(bt).length);p+=`<p style="color:#7f7">¡Jefe derrotado! (${Object.keys(bt).length}/6)</p>`;}renderBosses();}if(mode>0&&win){C.best('ajedrezBest',(+(localStorage.getItem('ajedrezBest')||0))+1);}document.getElementById('mt').textContent=t;document.getElementById('mb').innerHTML=`<p>${p}</p><p>Piezas caídas: ${dead.w.length+dead.b.length}</p>`;msg.style.display='grid';},msgT||600);}
+function finish(t,p,win){if(mode===4)say(win?'lose':'win');setTimeout(()=>{if(mode===4){p+=`<p style="color:#ff8080"><i>«${gmSay.s}»</i> — ${boss.n}</p>`;if(win){const bt=beaten();bt[boss.id]=1;localStorage.setItem('ajedrezJefes',JSON.stringify(bt));C.best('ajedrezGM',Object.keys(bt).length);p+=`<p style="color:#7f7">¡Jefe derrotado! (${Object.keys(bt).length}/${BOSSES.length})</p>`;}renderBosses();}if(mode>0&&win){C.best('ajedrezBest',(+(localStorage.getItem('ajedrezBest')||0))+1);}document.getElementById('mt').textContent=t;document.getElementById('mb').innerHTML=`<p>${p}</p><p>Piezas caídas: ${dead.w.length+dead.b.length}</p>`;msg.style.display='grid';},msgT||600);}
 function doMove(m){if(fights&&m.cap){startFight(m);return;}realMove(m);}
 function startFight(m){const att=st.b[m.f];sel=-1;moves=[];bar.style.display='none';const gmAtt=mode===4&&st.turn==='b';Duelo.start({att,def:m.cap,mode,lvl:mode===4?boss.duel.lvl:mode,buff:mode===4?boss.duel:null,onEnd:w=>{bar.style.display='';if(mode===4){const gmWon=gmAtt?w:!w;say(gmWon?'duelW':'duelL');}if(w)realMove(m);else failMove(m);}});}
 function failMove(m){const p=st.b[m.f],me=st.turn;hist.push({st,dead:{w:dead.w.slice(),b:dead.b.slice()},m});const b=st.b.slice();b[m.f]='';const cr={...st.cr};
@@ -183,8 +206,9 @@ function blob(x,y,r){sx.beginPath();const n=11;for(let i=0;i<=n;i++){const a=i/n
 function mateFx(){const ks=kingSq(st.b,st.turn),c=sqC(ks);msgT=1800;const p=st.b[ks];
  setTimeout(()=>{st.b[ks]='';kill(p,ks,'K',2000);spray(c.x,c.y,160,2.2);C.gore.burst(c.x,c.y,3,{bone:1,eye:1,gibs:6});C.gore.screen(8);C.boom();shake=0.8;fx.push({x:c.x,y:c.y-SQ,s:'¡JAQUE MATE!',t:2});
   const humanWin=mode>0&&st.turn==='b';finish(mode>0?(humanWin?'¡Victoria!':'Derrota'):'Jaque mate',mode>0?(humanWin?'El rey de obsidiana perdió la cabeza.':'Tu rey de hueso perdió la cabeza.'):`Gana ${st.turn==='w'?'Obsidiana':'Hueso'}.`,humanWin);},500);}
-cv.addEventListener('pointerdown',e=>{C.audio();if(Duelo.on)return;if(mode<0||anim||thinking||over||st.turn===cpuCol())return;
+cv.addEventListener('pointerdown',e=>{C.audio();if(Duelo.on||ufoA)return;if(mode<0||anim||thinking||over||st.turn===cpuCol())return;
  const c=Math.floor((e.clientX-BX)/SQ),r=Math.floor((e.clientY-BY)/SQ);if(!on(r,c))return;const i=r*8+c;
+ if(gPick){if(st.b[i]===(st.turn==='w'?'P':'p')){startGambit(i);}else{gPick=false;gambitBtn();}return;}
  const mv=moves.find(m=>m.t===i);if(mv){doMove(mv);return;}
  if(st.b[i]&&colOf(st.b[i])===st.turn){sel=i;moves=legal(st).filter(m=>m.f===i);C.blip(600);}else{sel=-1;moves=[];}});
 // ===== dibujo de piezas =====
@@ -218,7 +242,7 @@ function drawPiece(p,x,y,s,o={}){const t=up(p);ctx.save();ctx.translate(x,y);ctx
  ctx.restore();}
 // ===== bucle =====
 let last=performance.now(),flick=0;Duelo.init(cv);
-function step(dt){if(gmSay)gmSay.t-=dt;if(anim){anim.t+=dt;if(anim.t>=anim.dur)finishAnim();}
+function step(dt){if(gmSay)gmSay.t-=dt;updUfoA(dt);if(anim){anim.t+=dt;if(anim.t>=anim.dur)finishAnim();}
  shake=Math.max(0,shake-dt);flick+=dt;
  const k=640/B;for(const d of drops){d.vz-=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vx*=0.99;
   if(d.z<=0){d.dead=1;if(d.x>BX&&d.x<BX+B&&d.y>BY&&d.y<BY+B){sx.fillStyle=`rgba(${100+Math.random()*60|0},0,0,.8)`;sx.beginPath();sx.ellipse((d.x-BX)*k,(d.y-BY)*k,d.r*k*R(1,1.8),d.r*k,0,0,7);sx.fill();}}}
@@ -256,6 +280,7 @@ function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0d0808';ctx.fi
   if(anim.cap&&e<1){const c=sqC(anim.capSq);drawPiece(anim.cap,c.x,c.y,SQ);}
   const a=sqC(anim.m.f),b=sqC(anim.m.t),hop=up(anim.p)==='N'?Math.sin(e*Math.PI)*SQ*0.4:0;drawPiece(anim.p,a.x+(b.x-a.x)*ee,a.y+(b.y-a.y)*ee-hop,SQ);
   if(anim.rook){const ra=sqC(anim.rook.f),rb=sqC(anim.rook.t);drawPiece(anim.rook.p,ra.x+(rb.x-ra.x)*ee,ra.y,SQ);}}
+ drawUfoA();
  for(const d of drops){ctx.fillStyle='#b00';ctx.beginPath();ctx.arc(d.x,d.y-d.z,d.r,0,7);ctx.fill();}
  ctx.font=`${Math.max(18,SQ*0.42)}px 'Pirata One'`;for(const f of fx){ctx.globalAlpha=Math.min(1,f.t*2);ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.strokeText(f.s,f.x,f.y-(1-f.t)*SQ*0.5);ctx.fillStyle='#e01818';ctx.fillText(f.s,f.x,f.y-(1-f.t)*SQ*0.5);}ctx.globalAlpha=1;
  ctx.restore();
@@ -265,6 +290,12 @@ function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0d0808';ctx.fi
  if(thinking&&mode!==4){ctx.fillStyle='rgba(233,220,192,.8)';ctx.font="16px 'IM Fell English'";ctx.fillText('la obsidiana afila su hacha…',W/2,BY+B+50);}
  if(mode===4)drawGM();}
 const PORT={
+ alien(x,y,r,tt,mo){const c=ctx;c.fillStyle='#7ee05a';c.strokeStyle='#123a0a';c.lineWidth=2;c.beginPath();c.moveTo(x-r*0.12,y-r*0.42);c.lineTo(x-r*0.25,y-r*0.75);c.moveTo(x+r*0.12,y-r*0.42);c.lineTo(x+r*0.25,y-r*0.75);c.stroke();
+  c.fillStyle='#ff4fa0';for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*0.25,y-r*0.77,r*0.07,0,7);c.fill();}
+  const g=c.createRadialGradient(x-r*0.1,y-r*0.2,2,x,y,r*0.6);g.addColorStop(0,'#a8f48a');g.addColorStop(1,'#4aa83a');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r*0.42,r*0.5,0,0,7);c.fill();
+  c.fillStyle='#0a0a0a';for(const s of[-1,1]){c.save();c.translate(x+s*r*0.17,y-r*0.05);c.rotate(s*0.45);c.beginPath();c.ellipse(0,0,r*0.12,r*0.2,0,0,7);c.fill();c.restore();}
+  c.fillStyle='#fff';for(const s of[-1,1]){c.beginPath();c.arc(x+s*r*0.17-r*0.04,y-r*0.12,r*0.035,0,7);c.fill();}
+  c.fillStyle='#1a3a10';c.beginPath();c.ellipse(x,y+r*0.27,r*0.12,r*0.04+r*0.07*mo,0,0,7);c.fill();},
  zombi(x,y,r,tt,mo){const c=ctx;const g=c.createRadialGradient(x-r*0.1,y-r*0.15,2,x,y,r*0.55);g.addColorStop(0,'#9ac07a');g.addColorStop(1,'#4a6a3a');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r*0.42,r*0.52,0,0,7);c.fill();
   c.fillStyle='#2a1a0a';c.beginPath();c.moveTo(x-r*0.42,y-r*0.15);for(let i=0;i<=6;i++)c.lineTo(x-r*0.42+i*r*0.14,y-r*(0.5+(i%2)*0.12));c.lineTo(x+r*0.42,y-r*0.15);c.quadraticCurveTo(x,y-r*0.3,x-r*0.42,y-r*0.15);c.fill();
   c.fillStyle='#e8d8a0';c.beginPath();c.arc(x-r*0.16,y-r*0.06,r*0.1,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(x-r*0.16+Math.sin(tt*2)*r*0.02,y-r*0.06,r*0.04,0,7);c.fill();

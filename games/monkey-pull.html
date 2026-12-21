@@ -486,9 +486,9 @@ function friction(p){if(p.pin)return;if(p.y>=floorY-p.r-0.5){const vx=p.x-p.px,v
   if(vy>0){const bq=PF().bouncy&&vy>2.5*s&&poolUnder(p.x);p.py=p.y+vy*(bq?PF().bouncy:0.22);if(bq){const n=performance.now();if(n-lastBoing>120){lastBoing=n;boing();}}if(vy>5*s){const n=performance.now();if(!pt.thudT||n-pt.thudT>140){pt.thudT=n;thud(Math.min(1,vy/(22*s)));
     if(vy>12*s)shake=Math.max(shake,vy*0.18);
     if(vy>8*s)addBruise(p,p.x+rand(-4,4)*s,p.y+p.r*0.5,rand(5,9)*s*Math.min(2,vy/(12*s)));
-    if(vy>15*s&&Math.random()<0.45)gash(pt,p.x,p.y+p.r*0.4,rand(-0.5,0.5),0.7);
-    if(vy>16*s){for(const j of p.m.joints)if(j.state<2&&(j.A.part===pt||j.B.part===pt)){j.L+=(vy-16*s)*0.7;j.dmg=(j.dmg||0)+(vy-16*s)*0.3;}
-      if(pt.type==='head'&&Math.random()<0.35)popEye(p.m,Math.random()<0.5?-1:1);}}}}
+    if(vy>22*s&&Math.random()<0.25)gash(pt,p.x,p.y+p.r*0.4,rand(-0.5,0.5),0.7);
+    if(vy>16*s){for(const j of p.m.joints)if(j.state<2&&(j.A.part===pt||j.B.part===pt)){const a=(vy-16*s)*0.7;if(j.state>0)j.L+=a;else{j.L=Math.max(j.L,Math.min(j.L+a,j.tear-4*s));j.dmg=Math.max(j.dmg||0,Math.min((j.dmg||0)+(vy-16*s)*0.3,9*s));}}
+      if(pt.type==='head'&&vy>40*s&&Math.random()<0.1)popEye(p.m,Math.random()<0.5?-1:1);}}}}
   // lying in a pool soaks the fur, dragging a bloody part smears the ground
   if(Math.random()<0.015)for(const q of PO)if(Math.abs(p.x-q.x)<q.r*0.85&&q.wet<40){addStain(p,p.x+rand(-0.5,0.5)*p.r,p.y+p.r*0.7,rand(3,6)*s);break;}
   if(Math.abs(vx)>1.2*s&&(pt.stains.length>6||PO.some(q=>Math.abs(p.x-q.x)<q.r*0.8))){const c=dcx;c.setTransform(DPR,0,0,DPR,0,0);c.lineCap='round';
@@ -850,7 +850,7 @@ function popEye(m,side){if(m.H.crushed)return;m.eyeOut=m.eyeOut||{};if(m.eyeOut[
 function gash(pt,x,y,ang,sc=1){
   const s=pt.m.s,p=nearestP(pt,x,y),a=frameAng(p),c=Math.cos(-a),sn=Math.sin(-a),dx=x-p.x,dy=y-p.y;
   pt.cuts.push({p,lx:dx*c-dy*sn,ly:dx*sn+dy*c,la:ang-a,len:rand(14,24)*s*sc,bleed:4*sc,t0:simT,j:jit(8)});if(pt.cuts.length>10)pt.cuts.shift();
-  if(pt.type==='head'&&Math.random()<0.5)popEye(pt.m,Math.random()<0.5?-1:1);
+  if(pt.type==='head'&&sc>=0.8&&Math.random()<0.3)popEye(pt.m,Math.random()<0.5?-1:1);
   if(pt.type==='brain')lobotomize(pt.m);
   const ux=Math.cos(ang),uy=Math.sin(ang);
   for(let i=0;i<Math.round(8*sc);i++){const v=rand(80,260)*s,side=Math.random()<0.5?-1:1;D.push({x,y,vx:-uy*side*v+ux*rand(-60,60)*s,vy:ux*side*v+uy*rand(-60,60)*s-60*s,r:rand(1.2,2.8)*s});}
@@ -1753,42 +1753,42 @@ function hammerHit(x,y){
   const p=pick(x,y,10);if(!p){thud(0.3);return;}
   const pt=p.part,m=p.m,s=m.s;crack(0.7);thud(0.9);shake=Math.max(shake,7*U);hurt(m,3.5);if(pt.type==='head'&&!m.H.crushed&&Math.random()<0.5)crushHead(m,1);
   for(const q of pt.pts)if(!q.pin){const dx=q.x-x,dy=q.y-(y-50*s),l=hyp(dx,dy)||1;q.px-=dx/l*9*s;q.py-=dy/l*9*s;}
-  for(const j of partsOfJoint(pt)){j.L+=14*s;j.dmg=(j.dmg||0)+9*s;}
-  addBruise(p,x,y,rand(9,14)*s);if(pt.type==='head'||pt.type==='cap'){addCrack(p,x,y);addTrailAt(p,x+rand(-3,3)*s,y,s);}if(Math.random()<0.45)gash(pt,x,y,rand(0,3),0.7);
-  if(pt.type==='head'&&Math.random()<0.35)popEye(m,Math.random()<0.5?-1:1);
+  bluntJ(pt,14*s,6*s);
+  addBruise(p,x,y,rand(9,14)*s);if(pt.type==='head'||pt.type==='cap'){addCrack(p,x,y);addTrailAt(p,x+rand(-3,3)*s,y,s);}if(Math.random()<(pt.type==='head'?0.45:0.12))gash(pt,x,y,rand(0,3),0.6);if(pt.type!=='head'&&pt.type!=='cap'&&Math.random()<0.3)internalBleed(m,0.5);
+  if(pt.type==='head'&&Math.random()<0.08)popEye(m,Math.random()<0.5?-1:1);
   if(pt.type==='head'&&Math.random()<0.55){const[tx,ty]=mouthPos(m);knockTooth(m,tx,ty);if(Math.random()<0.3)lensSplat(1,x,y);}
   if(pt.type==='brain')lobotomize(m);
   for(let i=0;i<7;i++)D.push({x,y,vx:rand(-160,160)*s,vy:rand(-260,-40)*s,r:rand(1.2,3)*s});
   if(!m.dead){m.painT=0.7;m.spasm=0.3;}
 }
 const combo={n:0,t:0};let gloveB=0;
+function bluntJ(pt,add,dmg){const s=pt.m.s;for(const j of partsOfJoint(pt)){if(j.state>0){j.L+=add*0.3;continue;}j.L=Math.max(j.L,Math.min(j.L+add,j.tear-4*s));j.dmg=Math.max(j.dmg||0,Math.min((j.dmg||0)+dmg,9*s));}}
+function internalBleed(m,amt){const s=m.s,[mx,my]=mouthPos(m);for(let i=0;i<Math.round(3+amt*4);i++)D.push({x:mx,y:my,vx:rand(-50,50)*s,vy:rand(-70,30)*s,r:rand(1,2.2)*s});if(!m.H.crushed)addTrailAt(m.H.pts[0],mx,my,s);}
 function punchHit(p,x,y){const m=p.m,s=m.s,pt=p.part,now=performance.now();combo.n=now-combo.t<700?combo.n+1:1;combo.t=now;const k=Math.min(2.4,1+(combo.n-1)*0.18);hurt(m,1.3*k);
   let cx=0,cy=0;for(const q of pt.pts){cx+=q.x;cy+=q.y;}cx/=pt.pts.length;cy/=pt.pts.length;let dx=cx-x,dy=cy-y;const l=hyp(dx,dy);if(l<5*s){dx=x<W/2?1:-1;dy=-0.25;}else{dx/=l;dy/=l;}
   for(const q of pt.pts)if(!q.pin){q.px-=dx*12*s*k;q.py-=dy*12*s*k+3*s;}
-  thud(0.9);crack(0.2*k);shake=Math.max(shake,4*U*k);addBruise(p,x,y,rand(6,10)*s*k);if(k>=1.5&&Math.random()<0.45)addWound(p,x,y,-dx,-dy,0.6+(k-1)*0.5);
-  for(const j of partsOfJoint(pt)){j.L+=5*s*k;j.dmg=(j.dmg||0)+3*s*k;}
-  for(let i=0;i<Math.round(3*k);i++)D.push({x,y,vx:(dx*rand(40,160)+rand(-60,60))*s,vy:rand(-220,-40)*s,r:rand(1,2.2)*s});
+  thud(0.9);crack(0.2*k);shake=Math.max(shake,4*U*k);addBruise(p,x,y,rand(6,10)*s*k);if(pt.type==='head'&&k>=1.5&&Math.random()<0.3)addWound(p,x,y,-dx,-dy,0.4+(k-1)*0.3);
+  bluntJ(pt,5*s*k,2*s*k);const HD=pt.type==='head',WD=(pt.cuts&&pt.cuts.length)||(pt.stains&&pt.stains.length>3);
+  if(HD||WD)for(let i=0;i<Math.round(3*k);i++)D.push({x,y,vx:(dx*rand(40,160)+rand(-60,60))*s,vy:rand(-220,-40)*s,r:rand(1,2.2)*s});
   if(pt.type==='head'){const[mx,my]=mouthPos(m);for(let i=0;i<4;i++)D.push({x:mx,y:my,vx:(dx*80+rand(-60,60))*s,vy:rand(-90,40)*s,r:rand(1.2,2.4)*s});addTrailAt(p,mx,my,s);
-    if(Math.random()<0.18*k)knockTooth(m,mx,my);if(Math.random()<0.05*k)popEye(m,Math.random()<0.5?-1:1);if(combo.n>=6&&Math.random()<0.25)addCrack(p,x,y);}
-  else if(Math.random()<0.08*k)gash(pt,x,y,rand(0,3),0.5);
+    if(Math.random()<0.12*k)knockTooth(m,mx,my);if(combo.n>=8&&Math.random()<0.12)addCrack(p,x,y);if(Math.random()<0.1*k)gash(pt,x,y,rand(0,3),0.35);}
   if(combo.n>=4&&Math.random()<0.3)lensSplat(1,x,y);
   if(!m.dead){m.painT=0.8;m.spasm=0.15;if(Math.random()<0.35)hoo();}
   pt.pun=(pt.pun||0)+k;const pn=pt.pun,ang=Math.atan2(dy,dx);let ko=0;
-  const nB=Math.round((4+Math.min(pn,14))*k*0.8);
+  const nB=HD?Math.round((3+Math.min(pn,10))*k*0.6):WD?Math.round(2*k):0;
   for(let i=0;i<nB;i++){const sp=rand(80,340)*s,a=ang+rand(-0.75,0.75);D.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-rand(60,200)*s,r:rand(0.8,2.4)*s});}
-  for(let i=0;i<6;i++)D.push({x:x+rand(-6,6)*s,y:y+rand(-6,6)*s,vx:rand(-90,90)*s,vy:rand(-150,10)*s,r:rand(0.5,1)*s});
-  if(pn>2)addStain(p,x,y,rand(3,6)*s*Math.min(2,pn/4));
-  if(pn>3&&Math.random()<0.5)addTrailAt(p,x,y,s);
-  if(pn>4&&Math.random()<0.4)gash(pt,x,y,ang+1.57,0.6+Math.min(pn,12)*0.04);
-  if(Math.random()<0.35*k)wallSpatter(x+dx*rand(30,80)*s,y+dy*rand(30,80)*s,s,Math.round(4+Math.min(pn,20)));
+  if(HD)for(let i=0;i<4;i++)D.push({x:x+rand(-6,6)*s,y:y+rand(-6,6)*s,vx:rand(-90,90)*s,vy:rand(-150,10)*s,r:rand(0.5,1)*s});
+  if(HD&&pn>2)addStain(p,x,y,rand(3,6)*s*Math.min(2,pn/4));
+  if(HD&&pn>3&&Math.random()<0.5)addTrailAt(p,x,y,s);
+  if(HD&&pn>5&&Math.random()<0.3)gash(pt,x,y,ang+1.57,0.4+Math.min(pn,12)*0.03);
+  if(!HD){addBruise(p,x,y,rand(4,7)*s*Math.min(2.5,1+pn/6));if(pn>=6&&Math.random()<0.35){internalBleed(m,Math.min(1,pn/15));if(!m.dead)m.painT=1.2;}if(pt.type==='chest'&&pn>=8&&!pt.ribs){pt.ribs=1;crack(0.9);toast&&toast('¡Costillas rotas!');}}
+  if(HD&&Math.random()<0.3*k)wallSpatter(x+dx*rand(30,80)*s,y+dy*rand(30,80)*s,s,Math.round(4+Math.min(pn,20)));
   if(pt.type==='head'){
     if(pn>3&&Math.random()<0.6){const[mx,my]=mouthPos(m);addTrailAt(p,mx,my-9*s,s);}
-    if(pn>5&&Math.random()<0.06*k)popEye(m,Math.random()<0.5?-1:1);
-    if(pn>=8&&!pt.frac){pt.frac=1;addCrack(p,x,y);addCrack(p,x+rand(-10,10)*s,y+rand(-10,10)*s);spawnGibs(x,y,s,4,true);spawnGibs(x,y,s*0.6,3,false,true);
+    if(pn>=22&&!pt.frac){pt.frac=1;addCrack(p,x,y);addCrack(p,x+rand(-10,10)*s,y+rand(-10,10)*s);spawnGibs(x,y,s,4,true);spawnGibs(x,y,s*0.6,3,false,true);
       squelch(1.2);crack(1);lensSplat(3,x,y);punch(x,y,1.3,0.8);if(timeScale===1)slowT=Math.max(slowT,0.25);wallSpatter(x+dx*60*s,y+dy*60*s,s,24);}
-    if(pn>=8&&Math.random()<0.4){spawnGibs(x,y,s*0.7,1,Math.random()<0.5,Math.random()<0.3);squelch(0.6);}
-    if(pn>=11&&combo.n>=3){const hj=m.joints.find(j=>j.A.part===pt&&j.state<2);if(hj){hj.L=Math.max(hj.L,hj.brk+1);spawnGibs(x,y,s,5,Math.random()<0.5,true);lensSplat(4,x,y);}}}
-  else{if(pn>=9&&Math.random()<0.35){const js=partsOfJoint(pt);if(js.length){const j=js[Math.floor(Math.random()*js.length)];j.L+=18*s*k;j.dmg=(j.dmg||0)+12*s;}spawnGibs(x,y,s*0.8,2,Math.random()<0.4,Math.random()<0.4);squelch(0.9);}}
+    if(pn>=26&&Math.random()<0.25){spawnGibs(x,y,s*0.7,1,Math.random()<0.5,Math.random()<0.3);squelch(0.6);}
+  }
   if(combo.n>=5&&timeScale===1)slowT=Math.max(slowT,0.06);
   gloveB=Math.min(1,gloveB+0.06*k);
   FX.push({k:'punch',x,y,t:ko?0.6:0.2,T:ko?0.6:0.2,a:ang,n:combo.n,b:gloveB,ko});}
@@ -1882,7 +1882,7 @@ function pooPile(x,s){const c=dcx;c.setTransform(DPR,0,0,DPR,0,0);const y=floorY
   c.lineWidth=2*s;c.strokeStyle='#2a1606';for(const [w,h,o] of [[16,7,0],[11,6,-7],[6,5,-13]]){c.fillStyle='#6b3f16';c.beginPath();c.ellipse(x,y-3*s+o*s,w*s,h*s,0,0,7);c.fill();c.stroke();}
   c.beginPath();c.moveTo(x-3*s,y-20*s);c.quadraticCurveTo(x+2*s,y-25*s,x+1*s,y-19*s);c.fillStyle='#6b3f16';c.fill();c.stroke();
   c.fillStyle='rgba(255,230,190,.35)';c.beginPath();c.ellipse(x-5*s,y-7*s,4*s,2*s,-0.3,0,7);c.fill();}
-function hurt(m,v,quiet){if(!m||!M.includes(m))return;if(m.frozen&&m.frz&&v>=1){shatter(m);return;}if(RUSH.t>0){v*=2;if(!quiet&&v>1){const pt=m.parts[Math.floor(Math.random()*m.parts.length)],q=pt.pts[0],s=m.s;for(let i=0;i<Math.min(14,v*2);i++)D.push({x:q.x,y:q.y,vx:rand(-300,300)*s,vy:rand(-420,-60)*s,r:rand(1,2.6)*s});if(Math.random()<0.3)spawnGibs(q.x,q.y,s,1,Math.random()<0.5);}}m.hurt=(m.hurt||0)+v;if(!quiet){m.hurtT=1.6;if(v>=6&&Math.random()<0.35){const q=m.T.pts[0];spawnGibs(q.x,q.y,m.s*0.7,1,true);}}}
+function hurt(m,v,quiet){if(!m||!M.includes(m))return;if(m.frozen&&m.frz&&v>=1){shatter(m);return;}if(RUSH.t>0){v*=2;if(!quiet&&v>1){const pt=m.parts[Math.floor(Math.random()*m.parts.length)],q=pt.pts[0],s=m.s;for(let i=0;i<Math.min(14,v*2);i++)D.push({x:q.x,y:q.y,vx:rand(-300,300)*s,vy:rand(-420,-60)*s,r:rand(1,2.6)*s});if(Math.random()<0.3)spawnGibs(q.x,q.y,s,1,Math.random()<0.5);}}m.hurt=(m.hurt||0)+v;if(v>=6)m.bigT=simT;if(!quiet){m.hurtT=1.6;if(v>=6&&Math.random()<0.35){const q=m.T.pts[0];spawnGibs(q.x,q.y,m.s*0.7,1,true);}}}
 let resetGen=0;const MEATC=['#b8323c','#c9505a','#9a2430','#d46a72','#a83040'];
 function mince(m){if(!M.includes(m)||m.minced)return;m.minced=1;const s=m.s,q=m.T.pts[0];let n=0;
   for(const j of m.joints){if(j===m.capJ||j===m.brainJ||j.state===2)continue;breakJoint(j);n++;}
@@ -1897,8 +1897,8 @@ function drawMeat(c,b,u){c.save();c.translate(b.x,b.y);c.rotate(b.a);const r=b.r
 function updMince(dt){for(const m of M)if(m.crushT>0)m.crushT-=dt;
   for(const m of M){if(!(m.fountT>0))continue;m.fountT-=dt;m.fountB-=dt;const q=m.T.pts[0],s=m.s,k=Math.max(0.2,m.fountT/9);
     if(m.fountB<=0){m.fountB=0.55;for(let i=0;i<Math.round(16*k);i++)D.push({x:q.x,y:q.y-6*s,vx:rand(-90,90)*s,vy:-rand(380,720)*s*k,r:rand(1.2,2.8)*s});if(Math.random()<0.5)splatS();}
-    else if(Math.random()<0.5)D.push({x:q.x,y:q.y-4*s,vx:rand(-40,40)*s,vy:-rand(60,180)*s,r:rand(0.9,1.6)*s});}for(const m of M){const h=(m.hurt||0)/MTH;if(h>0.4&&Math.random()<dt*(h*2.5)){const pt=m.parts[Math.floor(Math.random()*m.parts.length)],q=pt.pts[Math.floor(Math.random()*pt.pts.length)],s=m.s,a=rand(0,6.283);for(let i=0;i<5;i++){const sp=rand(120,320)*s;D.push({x:q.x,y:q.y,vx:Math.cos(a)*sp+rand(-30,30)*s,vy:Math.sin(a)*sp-rand(60,160)*s,r:rand(0.9,1.9)*s});}if(Math.random()<0.25)addTrailAt(q,q.x,q.y,s);}}
-  for(const m of M.slice()){if(!(m.minceAt)&&m.hurt>=MTH)m.minceAt=simT+0.12;if(m.minceAt&&simT>=m.minceAt)mince(m);}
+    else if(Math.random()<0.5)D.push({x:q.x,y:q.y-4*s,vx:rand(-40,40)*s,vy:-rand(60,180)*s,r:rand(0.9,1.6)*s});}for(const m of M){const h=(m.hurt||0)/MTH;const cutP=h>0.4?m.parts.filter(q=>q.cuts&&q.cuts.length):[];if(cutP.length&&Math.random()<dt*(h*2.5)){const pt=cutP[Math.floor(Math.random()*cutP.length)],q=pt.pts[Math.floor(Math.random()*pt.pts.length)],s=m.s,a=rand(0,6.283);for(let i=0;i<5;i++){const sp=rand(120,320)*s;D.push({x:q.x,y:q.y,vx:Math.cos(a)*sp+rand(-30,30)*s,vy:Math.sin(a)*sp-rand(60,160)*s,r:rand(0.9,1.9)*s});}if(Math.random()<0.25)addTrailAt(q,q.x,q.y,s);}}
+  for(const m of M.slice()){if(!(m.minceAt)&&m.hurt>=MTH){if(m.bigT!=null&&simT-m.bigT<0.6)m.minceAt=simT+0.12;else if(!m.dead){onDeath(m);m.painT=0;FX.push({k:'punch',x:m.H.pts[0].x,y:Math.max(m.H.pts[0].y,150*U),t:0.9,a:0,n:0,b:0,ko:1,nog:1,txt:'¡K.O.!'});thud(1);}}if(m.minceAt&&simT>=m.minceAt)mince(m);}
   const g=2300*U;for(const b of MC){b.vy+=g*dt*Math.max(GRAV,0.2);b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(Math.random()<0.05)D.push({x:b.x,y:b.y,vx:b.vx*0.1,vy:0,r:b.r*0.25});
     if(b.x<b.r||b.x>W-b.r){b.vx*=-0.4;b.x=clamp(b.x,b.r,W-b.r);}
     const bin=Math.floor(b.x/(7*U)),top=floorY-(MH[bin]||0);
@@ -1987,10 +1987,10 @@ function batSwing(b,x1,y1){const x0=b.x,y0=b.y,dt=Math.max(0.03,(performance.now
   for(const m of M)for(const pt of m.parts){if(hit)break;for(const q of pt.pts)if(segD(A,B,q.x,q.y)<q.r+18*U){hit=m;hp=q;break;}}
   if(!hit)return;const s=hit.s;crack(1.2);thud(1);shake=Math.max(shake,10*U*Math.min(2,k));punch(hp.x,hp.y,1.25,0.6);
   for(const q of P)if(q.m===hit&&!q.pin){const d=hyp(q.x-hp.x,q.y-hp.y),f=Math.max(0.35,1-d/(160*s));q.px-=ux*f*30*U*Math.min(2,k);q.py-=uy*f*30*U*Math.min(2,k)+f*8*U;}
-  hurt(hit,8*Math.min(2.2,k));addBruise(hp,hp.x,hp.y,rand(10,16)*s);if(Math.random()<0.5)gash(hp.part,hp.x,hp.y,Math.atan2(uy,ux)+1.57,0.8);
+  hurt(hit,8*Math.min(2.2,k));addBruise(hp,hp.x,hp.y,rand(10,16)*s);if(Math.random()<(hp.part.type==='head'?0.5:0.12))gash(hp.part,hp.x,hp.y,Math.atan2(uy,ux)+1.57,0.7);if(hp.part.type!=='head'&&Math.random()<0.4)internalBleed(hit,0.6);
   for(let i=0;i<Math.round(10*k);i++)D.push({x:hp.x,y:hp.y,vx:(ux*rand(150,500)+rand(-80,80))*s,vy:(uy*rand(150,500)-rand(50,250))*s,r:rand(1,2.5)*s});
-  if(hp.part.type==='head'){if(Math.random()<0.6)knockTooth(hit,...mouthPos(hit));if(Math.random()<0.25)popEye(hit,Math.random()<0.5?-1:1);}
-  for(const j of partsOfJoint(hp.part)){j.L+=10*s*k;j.dmg=(j.dmg||0)+6*s*k;}
+  if(hp.part.type==='head'){if(Math.random()<0.6)knockTooth(hit,...mouthPos(hit));if(Math.random()<0.06)popEye(hit,Math.random()<0.5?-1:1);}
+  bluntJ(hp.part,10*s*k,5*s*k);
   if(!hit.dead){hit.painT=1;hoo();}if(k>1.5){FX.push({k:'punch',x:hp.x,y:Math.max(hp.y,150*U),t:0.9,a:0,n:0,b:0,ko:1,nog:1,txt:'¡JONRÓN!'});spawnConfetti(hp.x,hp.y,25);if(timeScale===1)slowT=Math.max(slowT,0.35);lensSplat(1,hp.x,hp.y);}}
 function drawBatFx(f){const k=f.t/f.T,a0=Math.atan2(f.y1-f.y,f.x1-f.x),L=hyp(f.x1-f.x,f.y1-f.y);ctx.save();ctx.globalAlpha=k*0.5;ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineWidth=18*U*k;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x1,f.y1);ctx.stroke();
   ctx.globalAlpha=Math.min(1,k*2);ctx.translate(f.x1,f.y1);ctx.rotate(a0+Math.PI/2*(1-k));const u=U;ctx.fillStyle='#c98b4a';ctx.strokeStyle=OUT;ctx.lineWidth=2.4*u;ctx.beginPath();ctx.moveTo(-6*u,0);ctx.lineTo(-3*u,-60*u);ctx.quadraticCurveTo(0,-74*u,3*u,-60*u);ctx.lineTo(6*u,0);ctx.closePath();ctx.beginPath();ctx.moveTo(-2.5*u,10*u);ctx.lineTo(-5*u,-55*u);ctx.quadraticCurveTo(0,-78*u,5*u,-55*u);ctx.lineTo(2.5*u,10*u);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#333';ctx.fillRect(-3.5*u,4*u,7*u,8*u);ctx.restore();}
@@ -2764,9 +2764,9 @@ function throwBowl(tx,ty){const R=24*U;if(BOWL.length>=3)BOWL[0].t=Math.max(BOWL
   BOWL.push(b);}
 function bowlHit(b,q,sp){const m=q.m,s=m.s,pt=q.part,pw=Math.min(2,sp/(650*U)),fromTop=b.vy>500*U&&b.y<q.y,first=!b.hitM.has(m);b.hit.add(pt);b.hitM.add(m);b.blood=1;
   hurt(m,(first?7:1.2)*pw);thud(Math.min(1,0.5+pw*0.3));crack(0.4*pw);addBruise(q,q.x,q.y,rand(9,14)*s);shake=Math.max(shake,5*U*pw);
-  for(const j of partsOfJoint(pt)){j.L+=14*s*pw;j.dmg=(j.dmg||0)+9*s*pw;}
+  bluntJ(pt,14*s*pw,6*s*pw);
   if((pt.type==='hand'||pt.type==='fore'||pt.type==='ear')&&Math.random()<0.3*pw)cutPart(pt,q.x,q.y,1);
-  if(pt.type==='head'){if(Math.random()<0.5)knockTooth(m,...mouthPos(m));if(Math.random()<0.2*pw)popEye(m,Math.random()<0.5?-1:1);if(fromTop&&!m.H.crushed)crushHead(m,3);}
+  if(pt.type==='head'){if(Math.random()<0.5)knockTooth(m,...mouthPos(m));if(Math.random()<0.05*pw)popEye(m,Math.random()<0.5?-1:1);if(fromTop&&!m.H.crushed)crushHead(m,3);}
   else if(Math.random()<0.35)gash(pt,q.x,q.y,Math.atan2(b.vy,b.vx),0.7);
   for(let i=0;i<Math.round(8*pw);i++)D.push({x:q.x,y:q.y,vx:(b.vx*rand(0.1,0.5)+rand(-120,120)*U),vy:-rand(80,360)*s,r:rand(1,2.6)*s});
   if(!m.dead){m.painT=1;m.spasm=0.4;if(Math.random()<0.6)hoo();}
